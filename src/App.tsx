@@ -36,6 +36,7 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { BrandCaseStudiesView } from './components/BrandCaseStudiesView';
 import { NotFoundView } from './components/NotFoundView';
 import { Footer } from './components/Footer';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { Link } from './components/Link';
 import { checkAdPlacementAllowed, cleanupAdArtifacts } from './utils/adPolicy';
 
@@ -87,7 +88,7 @@ const MainAppContent: React.FC = () => {
     // Public & Auth views
     if (isAuthView) {
       return (
-        <div className="flex-1 flex flex-col justify-center items-center p-4 min-h-[calc(100vh-4rem)] bg-[#f4f5fa]">
+        <div className="flex-1 flex flex-col justify-center items-center p-4 min-h-[calc(100vh-4rem)] bg-[#F8F7F4]">
           <div className="w-full max-w-md">
             <AuthModal initialMode={currentView as 'login' | 'register'} />
           </div>
@@ -98,7 +99,7 @@ const MainAppContent: React.FC = () => {
     // Require authentication for customer workspace views - nothing should be visible to unauthenticated customers
     if (!currentUser && isEarningSection) {
       return (
-        <div className="flex-1 flex flex-col justify-center items-center p-4 sm:p-6 min-h-[calc(100vh-10rem)] bg-[#f4f5fa]">
+        <div className="flex-1 flex flex-col justify-center items-center p-4 sm:p-6 min-h-[calc(100vh-10rem)] bg-[#F8F7F4]">
           <div className="w-full max-w-md">
             <AuthModal initialMode="login" />
           </div>
@@ -270,7 +271,7 @@ const MainAppContent: React.FC = () => {
   };
 
   return (
-    <div className={`bg-[#f4f5fa] text-slate-900 flex flex-col font-sans selection:bg-purple-200 selection:text-purple-950 overflow-x-hidden ${isChat ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}>
+    <div className={`bg-[#F8F7F4] text-[#141413] flex flex-col font-sans selection:bg-[#1E3A8A]/15 selection:text-[#1E3A8A] overflow-x-hidden ${isChat ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh] pb-16 lg:pb-0'}`}>
       <Navbar onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
       <Toast />
       <SurveyCooldownModal />
@@ -280,7 +281,7 @@ const MainAppContent: React.FC = () => {
       {showSidebar && currentUser ? (
         <div
           id="authenticated-customer-layout"
-          className="flex-1 flex w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8"
+          className="flex-1 flex w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
         >
           {/* Side Menu */}
           <Sidebar
@@ -301,6 +302,7 @@ const MainAppContent: React.FC = () => {
 
       {/* Footer */}
       {!isChat && <Footer />}
+      {!isChat && !isAuthView && <MobileBottomNav />}
     </div>
   );
 };

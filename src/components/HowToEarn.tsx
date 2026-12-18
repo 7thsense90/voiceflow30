@@ -191,15 +191,14 @@ export const HowToEarn: React.FC = () => {
 
       {/* Header Banner */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 border border-purple-200 text-xs font-bold text-purple-800">
-          <Coins className="w-4 h-4 text-purple-700" />
-          <span>Brand Research Studies &amp; Panelist Rewards</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-          How Brand Research Studies &amp; <span className="text-purple-600">Honorarium Rewards</span> Work
+        <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+          Brand Research Studies &amp; Panelist Rewards
+        </p>
+        <h1 className="font-serif text-[clamp(2rem,4vw,3.25rem)] font-semibold text-[#141413] tracking-tight leading-[1.1]">
+          How Brand Research Studies &amp; Honorarium Rewards Work
         </h1>
-        <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-          Be a part of brand research studies and earn rewards. Voice Flow 360 connects verified consumer panelists with institutional, brand, and academic market research studies, offering fair and transparent compensation for your authentic consumer perspective.
+        <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
+          Be a part of brand research studies and earn rewards. Voice Flow 360 connects verified consumer panelists with institutional, brand, and academic market research studies, offering transparent compensation for your authentic consumer perspective.
         </p>
       </div>
 
@@ -235,19 +234,19 @@ export const HowToEarn: React.FC = () => {
       </div>
 
       {/* Interactive Research Honorarium Simulator */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white rounded-3xl p-6 sm:p-10 shadow-xl border border-purple-800/30">
+      <div className="bg-[#141413] text-white rounded-md p-6 sm:p-10 border border-stone-800">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="flex items-center gap-2 text-purple-300 text-xs font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-amber-400 text-[11px] font-mono font-semibold uppercase tracking-[0.14em]">
               <Calculator className="w-4 h-4" />
               <span>Panelist Participation Simulator</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white">
               Estimate Your Weekly &amp; Monthly Research Compensation
             </h2>
 
-            <p className="text-purple-200 text-sm leading-relaxed">
+            <p className="text-stone-300 text-sm leading-relaxed">
               Calculate typical research honorarium credit allocations based on your anticipated weekly participation across verified brand and consumer sentiment studies.
             </p>
 
@@ -323,7 +322,7 @@ export const HowToEarn: React.FC = () => {
             <button
               id="calc-start-earning-btn"
               onClick={() => setCurrentView('start-earning')}
-              className="w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[44px] py-3.5 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold rounded-md text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>View Available Research Studies</span>
               <ArrowRight className="w-4 h-4" />
@@ -505,24 +504,23 @@ export const HowToEarn: React.FC = () => {
         </div>
 
         {/* Actionable Call to Action Banner */}
-        <div className="bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+        <div className="bg-[#141413] text-white rounded-md p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 border border-stone-800">
           <div className="space-y-1.5 text-center sm:text-left">
-            <h3 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h3 className="font-serif text-xl sm:text-2xl font-semibold tracking-tight">
               Ready to Share Your Consumer Perspective?
             </h3>
-            <p className="text-purple-100 text-xs sm:text-sm">
+            <p className="text-stone-300 text-xs sm:text-sm">
               Participate in available research studies and receive the reward shown for eligible, accepted responses.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 shrink-0 w-full sm:w-auto">
             {currentUser ? (
               <button
                 id="how-to-work-start-earning-btn"
                 onClick={() => setCurrentView('start-earning')}
-                className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-6 py-3 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold rounded-md text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
                 <span>Join a Brand Research Study</span>
               </button>
             ) : (
@@ -530,15 +528,14 @@ export const HowToEarn: React.FC = () => {
                 <button
                   id="how-to-work-signup-btn"
                   onClick={() => setCurrentView('register')}
-                  className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                  className="min-h-[44px] px-6 py-3 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold rounded-md text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4" />
                   <span>Join a Study &amp; Earn Rewards</span>
                 </button>
                 <button
                   id="how-to-work-login-btn"
                   onClick={() => setCurrentView('login')}
-                  className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-sm border border-white/20 transition-all cursor-pointer"
+                  className="min-h-[44px] px-5 py-3 bg-stone-900 hover:bg-stone-800 text-white font-medium rounded-md text-sm border border-stone-700 transition-colors cursor-pointer"
                 >
                   <span>Log In</span>
                 </button>
@@ -547,7 +544,7 @@ export const HowToEarn: React.FC = () => {
             <button
               id="how-to-work-brand-insights-btn"
               onClick={() => setCurrentView('brand-insights')}
-              className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl text-sm border border-white/20 transition-all cursor-pointer"
+              className="min-h-[44px] px-5 py-3 bg-stone-900 hover:bg-stone-800 text-white font-medium rounded-md text-sm border border-stone-700 transition-colors cursor-pointer"
             >
               <span>Explore Brand Insights</span>
             </button>

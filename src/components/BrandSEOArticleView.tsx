@@ -9,10 +9,6 @@ import { useApp } from '../context/AppContext';
 import {
   ArrowLeft,
   BookOpen,
-  Clock,
-  FileText,
-  Sparkles,
-  Award,
   TrendingUp,
   Users,
   Globe2,
@@ -26,6 +22,7 @@ import {
   MessageSquare,
   HelpCircle,
   ExternalLink,
+  Award,
 } from 'lucide-react';
 
 interface BrandSEOArticleViewProps {
@@ -39,10 +36,8 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
   const [copiedLink, setCopiedLink] = useState(false);
   const [readingProgress, setReadingProgress] = useState(0);
 
-  // Find matching campaign to let user take the survey
   const matchingCampaign = campaigns.find((c) => c.brandId === article.brandId);
 
-  // Reading progress tracker
   useEffect(() => {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -56,7 +51,10 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
   }, []);
 
   const dedicatedPath = getBrandStudyPath(article);
-  const sourceLinks = useMemo(() => getBrandSourceLinks(article.brandId, article.brandName), [article.brandId, article.brandName]);
+  const sourceLinks = useMemo(
+    () => getBrandSourceLinks(article.brandId, article.brandName),
+    [article.brandId, article.brandName]
+  );
 
   const handleCopyLink = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -75,20 +73,75 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
     }
   };
 
-  // Convert markdown lines into styled elements
   const renderMarkdownContent = (content: string) => {
     const lines = content.split('\n');
     const elements: React.ReactNode[] = [];
+    let tableRows: string[][] = [];
+
+    const flushTable = (keyPrefix: string) => {
+      if (tableRows.length > 0) {
+        const [header, ...rows] = tableRows;
+        elements.push(
+          <div
+            key={`${keyPrefix}-tbl`}
+            className="my-5 overflow-x-auto border border-stone-200 rounded-md bg-white"
+          >
+            <table className="w-full min-w-[460px] text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-stone-200 bg-[#F8F7F4]">
+                  {header.map((cell, cIdx) => (
+                    <th
+                      key={cIdx}
+                      className="py-2.5 px-3.5 font-mono text-[11px] uppercase tracking-wider text-stone-700 font-semibold"
+                    >
+                      {cell.replace(/\*\*/g, '').trim()}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-200">
+                {rows.map((row, rIdx) => (
+                  <tr key={rIdx}>
+                    {row.map((cell, cIdx) => (
+                      <td
+                        key={cIdx}
+                        className={`py-2.5 px-3.5 ${
+                          cIdx === 0 ? 'font-medium text-[#141413]' : 'text-stone-700'
+                        }`}
+                      >
+                        {cell.replace(/\*\*/g, '').trim()}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+        tableRows = [];
+      }
+    };
 
     lines.forEach((line, index) => {
       const trimmed = line.trim();
+
+      if (trimmed.startsWith('|') && trimmed.includes('|')) {
+        if (trimmed.includes('---')) {
+          return;
+        }
+        const cells = trimmed.split('|').filter((c) => c.trim().length > 0);
+        tableRows.push(cells);
+        return;
+      } else {
+        flushTable(`tbl-${index}`);
+      }
 
       if (trimmed.startsWith('## ')) {
         elements.push(
           <h2
             key={`h2-${index}`}
             id={`section-${index}`}
-            className="text-2xl sm:text-3xl font-black text-slate-900 mt-10 mb-4 pt-6 border-t border-slate-200 tracking-tight"
+            className="font-serif text-2xl sm:text-3xl font-semibold text-[#141413] mt-10 mb-4 pt-6 border-t border-stone-200 tracking-tight"
           >
             {trimmed.replace('## ', '')}
           </h2>
@@ -97,736 +150,784 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
         elements.push(
           <h3
             key={`h3-${index}`}
-            className="text-xl font-bold text-purple-950 mt-6 mb-3 tracking-tight flex items-center gap-2"
+            className="font-serif text-lg sm:text-xl font-semibold text-[#141413] mt-6 mb-3 tracking-tight"
           >
-            <span className="w-2 h-2 rounded-full bg-purple-600 inline-block"></span>
-            <span>{trimmed.replace('### ', '')}</span>
+            {trimmed.replace('### ', '')}
           </h3>
         );
       } else if (trimmed.startsWith('- ')) {
         const bulletText = trimmed.replace('- ', '');
-        // Check for bold prefix
         elements.push(
-          <li key={`li-${index}`} className="ml-5 list-disc text-slate-700 leading-relaxed text-sm my-1.5 marker:text-purple-500">
-            <span dangerouslySetInnerHTML={{
-              __html: bulletText.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
-            }} />
+          <li
+            key={`li-${index}`}
+            className="ml-5 list-disc text-stone-700 leading-[1.7] text-sm sm:text-base my-1.5 marker:text-[#1E3A8A]"
+          >
+            <span
+              dangerouslySetInnerHTML={{
+                __html: bulletText.replace(
+                  /\*\*(.*?)\*\*/g,
+                  '<strong class="font-semibold text-[#141413]">$1</strong>'
+                ),
+              }}
+            />
           </li>
         );
-      } else if (trimmed.startsWith('1. ') || trimmed.startsWith('2. ') || trimmed.startsWith('3. ')) {
+      } else if (
+        trimmed.startsWith('1. ') ||
+        trimmed.startsWith('2. ') ||
+        trimmed.startsWith('3. ')
+      ) {
         elements.push(
-          <div key={`num-${index}`} className="flex items-start gap-3 my-3 bg-purple-50/50 p-4 rounded-xl border border-purple-100">
-            <span className="w-6 h-6 rounded-lg bg-purple-600 text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
+          <div
+            key={`num-${index}`}
+            className="flex items-start gap-3 my-3 bg-[#F8F7F4] p-4 rounded-md border border-stone-200"
+          >
+            <span className="w-6 h-6 rounded-sm bg-[#1E3A8A] text-white font-mono font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
               {trimmed.substring(0, 1)}
             </span>
             <div
-              className="text-sm text-slate-800 leading-relaxed"
+              className="text-sm sm:text-base text-stone-800 leading-relaxed"
               dangerouslySetInnerHTML={{
-                __html: trimmed.substring(3).replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+                __html: trimmed
+                  .substring(3)
+                  .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#141413]">$1</strong>'),
               }}
             />
           </div>
         );
       } else if (trimmed.startsWith('---')) {
-        elements.push(<hr key={`hr-${index}`} className="my-8 border-slate-200" />);
-      } else if (trimmed.startsWith('|') && trimmed.includes('|')) {
-        // Table row or separator
-        if (trimmed.includes('---')) {
-          return; // skip separator row in simple table render
-        }
-        const cells = trimmed.split('|').filter((c) => c.trim().length > 0);
-        elements.push(
-          <div key={`table-row-${index}`} className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200 my-1 text-xs">
-            {cells.map((cell, cIdx) => (
-              <span key={cIdx} className={cIdx === 0 ? 'font-bold text-slate-900' : 'text-slate-700'}>
-                {cell.replace(/\*\*/g, '').trim()}
-              </span>
-            ))}
-          </div>
-        );
+        elements.push(<hr key={`hr-${index}`} className="my-8 border-stone-200" />);
       } else if (trimmed.length > 0) {
         elements.push(
           <p
             key={`p-${index}`}
-            className="text-slate-700 text-sm sm:text-base leading-relaxed my-4 font-normal"
+            className="text-stone-700 text-base leading-[1.75] my-4 font-normal"
             dangerouslySetInnerHTML={{
-              __html: trimmed.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+              __html: trimmed.replace(
+                /\*\*(.*?)\*\*/g,
+                '<strong class="font-semibold text-[#141413]">$1</strong>'
+              ),
             }}
           />
         );
       }
     });
 
+    flushTable('final-tbl');
     return elements;
   };
 
   return (
-    <article className="max-w-5xl mx-auto px-4 py-8 space-y-8 animate-fadeIn">
-      {/* Dynamic SEO Meta Tags & Schema Markup */}
-      <SEOHead
-        title={article.metaTitle}
-        description={article.metaDescription}
-        keywords={article.targetKeywords}
-        canonicalPath={dedicatedPath}
-        ogType="article"
-        structuredData={[
-          {
-            '@context': 'https://schema.org',
-            '@type': 'Article',
-            headline: article.metaTitle,
-            description: article.metaDescription,
-            author: {
-              '@type': 'Person',
-              name: article.author.name,
-              jobTitle: article.author.role,
-              worksFor: {
+    <div className="bg-[#F8F7F4] min-h-screen pb-16">
+      <article className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <SEOHead
+          title={article.metaTitle}
+          description={article.metaDescription}
+          keywords={article.targetKeywords}
+          canonicalPath={dedicatedPath}
+          ogType="article"
+          structuredData={[
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: article.metaTitle,
+              description: article.metaDescription,
+              author: {
+                '@type': 'Person',
+                name: article.author.name,
+                jobTitle: article.author.role,
+                worksFor: {
+                  '@type': 'Organization',
+                  name: article.author.organization,
+                },
+              },
+              publisher: {
                 '@type': 'Organization',
-                name: article.author.organization,
+                name: 'Voice Flow 360',
+              },
+              datePublished: article.publishDate,
+              dateModified: article.lastUpdated,
+              mainEntityOfPage: {
+                '@type': 'WebPage',
+                '@id':
+                  typeof window !== 'undefined'
+                    ? `${window.location.origin}${dedicatedPath}`
+                    : dedicatedPath,
+              },
+              wordCount: article.wordCount,
+              about: {
+                '@type': 'Brand',
+                name: article.brandName,
               },
             },
-            publisher: {
-              '@type': 'Organization',
-              name: 'Voice Flow 360',
+            {
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Home',
+                  item: typeof window !== 'undefined' ? `${window.location.origin}/` : '/',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'Brand Insights',
+                  item:
+                    typeof window !== 'undefined'
+                      ? `${window.location.origin}/brand-insights`
+                      : '/brand-insights',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: `${article.brandName} Editorial Analysis`,
+                  item:
+                    typeof window !== 'undefined'
+                      ? `${window.location.origin}${dedicatedPath}`
+                      : dedicatedPath,
+                },
+              ],
             },
-            datePublished: article.publishDate,
-            dateModified: article.lastUpdated,
-            mainEntityOfPage: {
-              '@type': 'WebPage',
-              '@id': typeof window !== 'undefined' ? `${window.location.origin}${dedicatedPath}` : dedicatedPath,
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: article.faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: faq.answer,
+                },
+              })),
             },
-            wordCount: article.wordCount,
-            about: {
-              '@type': 'Brand',
-              name: article.brandName,
-            },
-          },
-          {
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Home',
-                item: typeof window !== 'undefined' ? `${window.location.origin}/` : '/',
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Brand Insights',
-                item: typeof window !== 'undefined' ? `${window.location.origin}/brand-insights` : '/brand-insights',
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: `${article.brandName} Editorial Analysis`,
-                item: typeof window !== 'undefined' ? `${window.location.origin}${dedicatedPath}` : dedicatedPath,
-              },
-            ],
-          },
-          {
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: article.faqs.map((faq) => ({
-              '@type': 'Question',
-              name: faq.question,
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: faq.answer,
-              },
-            })),
-          },
-        ]}
-      />
-
-      {/* Progress Bar (Sticky Top) */}
-      <div className="fixed top-0 left-0 right-0 h-1.5 bg-slate-100 z-50">
-        <div
-          className="h-full bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 transition-all duration-150"
-          style={{ width: `${readingProgress}%` }}
+          ]}
         />
-      </div>
 
-      {/* Breadcrumb & Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          {onBack ? (
-            <button
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Brand Insights</span>
-            </button>
-          ) : (
-            <Link
-              to="/brand-insights"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-xl transition-all"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>All Brand Insights</span>
-            </Link>
-          )}
-
-          <span className="text-slate-300">/</span>
-          <Link
-            to={`/brands/${article.brandId}`}
-            className="text-xs font-bold text-slate-700 hover:text-purple-700 transition-colors"
-          >
-            {article.brandName}
-          </Link>
-          <span className="text-slate-300">/</span>
-          <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-200/70">
-            Editorial Analysis
-          </span>
+        {/* Progress Bar */}
+        <div className="fixed top-0 left-0 right-0 h-1 bg-stone-200 z-50">
+          <div
+            className="h-full bg-[#1E3A8A] transition-all duration-150"
+            style={{ width: `${readingProgress}%` }}
+          />
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 rounded-lg text-[11px] font-mono text-slate-600 border border-slate-200">
-            <Globe2 className="w-3 h-3 text-purple-600" />
-            <span>{dedicatedPath}</span>
-          </div>
-
-          <button
-            onClick={handleCopyLink}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
-            title="Copy Dedicated URL for SEO Sharing"
-          >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>{copiedLink ? 'Dedicated Link Copied! 🔗' : 'Share Study'}</span>
-          </button>
-
-          <button
-            onClick={handleStartSurvey}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 px-3.5 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Participate in Audit</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Hero Header & Badges */}
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-          <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-            <span>In-Depth Market Review</span>
-          </span>
-          <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5 text-purple-600" />
-            <span>Editorial Analysis</span>
-          </span>
-          <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-slate-500" />
-            <span>{article.readingTimeMinutes} min read ({article.wordCount} words)</span>
-          </span>
-        </div>
-
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          {article.brandName}: Comprehensive Consumer Sentiment, Demographics &amp; Strategic Brand Insights
-        </h1>
-
-        <p className="text-base sm:text-lg text-slate-700 leading-relaxed font-normal bg-purple-50/60 p-5 rounded-2xl border border-purple-100/80">
-          <strong className="font-bold text-purple-950 block mb-1">Executive Summary:</strong>
-          {article.executiveSummary}
-        </p>
-
-        {/* Author Byline */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-700 to-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
-              {article.author.name.split(' ').map((n) => n[0]).join('')}
-            </div>
-            <div>
-              <div className="text-xs font-black text-slate-900">{article.author.name}</div>
-              <div className="text-[11px] font-medium text-slate-500">
-                {article.author.role} • {article.author.organization}
-              </div>
-            </div>
-          </div>
-          <div className="text-[11px] font-medium text-slate-500">
-            Published: {article.publishDate} • Updated: {article.lastUpdated}
-          </div>
-        </div>
-      </header>
-
-      {/* Editorial Benchmark Indicators */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
-        <div className="p-3 bg-purple-50/50 rounded-2xl border border-purple-100">
-          <div className="text-[11px] font-bold text-purple-700 uppercase tracking-wider mb-1">CSAT Benchmark</div>
-          <div className="text-3xl font-black text-purple-950">{article.keyMetrics.customerSatisfactionScore}%</div>
-          <div className="text-[10px] font-semibold text-purple-700 mt-0.5">Secondary Editorial Estimate</div>
-        </div>
-
-        <div className="p-3 bg-indigo-50/50 rounded-2xl border border-indigo-100">
-          <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider mb-1">Advocacy (NPS)</div>
-          <div className="text-3xl font-black text-indigo-950">+{article.keyMetrics.npsScore}</div>
-          <div className="text-[10px] font-semibold text-indigo-700 mt-0.5">Secondary Editorial Estimate</div>
-        </div>
-
-        <div className="p-3 bg-emerald-50/50 rounded-2xl border border-emerald-100">
-          <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Positive Sentiment</div>
-          <div className="text-3xl font-black text-emerald-950">{article.keyMetrics.positiveSentiment}%</div>
-          <div className="text-[10px] font-semibold text-emerald-700 mt-0.5">{article.keyMetrics.negativeSentiment}% Neg / {article.keyMetrics.neutralSentiment}% Neut</div>
-        </div>
-
-        <div className="p-3 bg-amber-50/50 rounded-2xl border border-amber-100">
-          <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1">Classification</div>
-          <div className="text-xl sm:text-2xl font-black text-amber-950 mt-1">Editorial Analysis</div>
-          <div className="text-[10px] font-semibold text-amber-700 mt-0.5">Secondary Desk Synthesis</div>
-        </div>
-      </section>
-
-      {/* Editorial Methodology, Linked Sources, Reviewer & Limitations Disclosure */}
-      <section className="bg-slate-50/90 rounded-3xl p-6 sm:p-7 border border-slate-200/90 text-xs text-slate-700 space-y-4 leading-relaxed shadow-2xs">
-        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200">
-          <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
-            <ShieldCheck className="w-4 h-4 text-purple-600" />
-            <span>Editorial Methodology, Sources &amp; Transparency Disclosure</span>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-            Editorial Analysis
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 uppercase tracking-wider block text-[11px]">
-              Editorial Method
-            </span>
-            <p className="text-slate-600 text-xs">
-              {sourceLinks.editorialMethodText}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
-            <span className="font-bold text-slate-900 uppercase tracking-wider block text-[11px]">
-              Author &amp; Reviewer
-            </span>
-            <p className="text-slate-600 text-xs">
-              <strong>Author:</strong> {article.author.name} ({article.author.role})<br />
-              <strong>Reviewed &amp; Audited by:</strong> Voice Flow 360 Research Standards Desk
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5 md:col-span-2">
-            <span className="font-bold text-slate-900 uppercase tracking-wider block text-[11px]">
-              Primary Linked Sources &amp; Public References
-            </span>
-            <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-              <li className="flex flex-col p-2.5 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-purple-700">
-                  <ExternalLink className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                  <a
-                    href={sourceLinks.officialPortal.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-purple-900 truncate"
-                  >
-                    {sourceLinks.officialPortal.label}
-                  </a>
-                </div>
-                <span className="text-[10px] text-slate-500 leading-tight">
-                  {sourceLinks.officialPortal.note}
-                </span>
-              </li>
-              <li className="flex flex-col p-2.5 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-purple-700">
-                  <ExternalLink className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                  <a
-                    href={sourceLinks.corporateFilings.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-purple-900 truncate"
-                  >
-                    {sourceLinks.corporateFilings.label}
-                  </a>
-                </div>
-                <span className="text-[10px] text-slate-500 leading-tight">
-                  {sourceLinks.corporateFilings.note}
-                </span>
-              </li>
-              <li className="flex flex-col p-2.5 bg-slate-50 rounded-lg border border-slate-100 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-purple-700">
-                  <ExternalLink className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                  <a
-                    href={sourceLinks.customerReviews.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-purple-900 truncate"
-                  >
-                    {sourceLinks.customerReviews.label}
-                  </a>
-                </div>
-                <span className="text-[10px] text-slate-500 leading-tight">
-                  {sourceLinks.customerReviews.note}
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1 md:col-span-2">
-            <span className="font-bold text-amber-900 uppercase tracking-wider block text-[11px]">
-              Editorial Limitations &amp; Separation Notice
-            </span>
-            <p className="text-amber-950 text-xs leading-relaxed">
-              This publication is an editorial desk synthesis based on secondary sources, not a direct respondent probability survey. Fieldwork dates, recruitment procedures, and panel sample sizes are excluded from editorial analyses because no primary panel was fielded for this report. Empirical study classifications and panel methodologies are strictly reserved for genuine survey studies supported by actual respondent data.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Consumer Perception Matrix: What People Say, Feel, Think */}
-      <section className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-purple-600" />
-            <h2 className="text-xl font-black text-slate-900">What Consumers Say, Feel &amp; Think</h2>
-          </div>
-          <div className="flex items-center gap-3 text-xs font-bold">
-            <span className="text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg">
-              Emotional Connection: {article.brandPerception.emotionalConnectionRating}/100
-            </span>
-            <span className="text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-              Brand Trust: {article.brandPerception.brandTrustScore}/100
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-2">
-            <h3 className="text-xs font-black uppercase text-purple-800 tracking-wider flex items-center gap-1.5">
-              <span>💬 What People Say</span>
-            </h3>
-            <ul className="space-y-2">
-              {article.brandPerception.whatPeopleSay.map((quote, idx) => (
-                <li key={idx} className="text-xs text-slate-700 italic leading-relaxed border-l-2 border-purple-400 pl-2">
-                  {quote}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-2">
-            <h3 className="text-xs font-black uppercase text-indigo-800 tracking-wider flex items-center gap-1.5">
-              <span>❤️ What People Feel</span>
-            </h3>
-            <ul className="space-y-2">
-              {article.brandPerception.whatPeopleFeel.map((item, idx) => (
-                <li key={idx} className="text-xs text-slate-700 leading-relaxed border-l-2 border-indigo-400 pl-2">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-2">
-            <h3 className="text-xs font-black uppercase text-blue-800 tracking-wider flex items-center gap-1.5">
-              <span>🧠 What People Think</span>
-            </h3>
-            <ul className="space-y-2">
-              {article.brandPerception.whatPeopleThink.map((item, idx) => (
-                <li key={idx} className="text-xs text-slate-700 leading-relaxed border-l-2 border-blue-400 pl-2">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Demographic & Geographic Segregation */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Demographics Card */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-purple-600" />
-            <h2 className="text-lg font-black text-slate-900">Demographic Breakdown</h2>
-          </div>
-
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase text-slate-500 tracking-wider">Age Group Representation</h3>
-            {article.demographicBreakdown.ageGroups.map((age, idx) => (
-              <div key={idx} className="space-y-1">
-                <div className="flex justify-between text-xs font-bold">
-                  <span className="text-slate-800">{age.label}</span>
-                  <span className="text-purple-700">{age.percentage}%</span>
-                </div>
-                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-purple-600 rounded-full" style={{ width: `${age.percentage}%` }} />
-                </div>
-                {age.description && (
-                  <p className="text-[11px] text-slate-500">{age.description}</p>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-            <span className="text-slate-500 uppercase tracking-wider">Gender Split</span>
-            <div className="flex gap-3">
-              {article.demographicBreakdown.genderSplit.map((g, idx) => (
-                <span key={idx} className="text-slate-700">
-                  {g.label}: <strong className="text-purple-700">{g.percentage}%</strong>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Global Market Distribution & Regional Estimates Card */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Globe2 className="w-5 h-5 text-indigo-600" />
-              <div>
-                <h2 className="text-lg font-black text-slate-900">Global Market Distribution</h2>
-                <p className="text-[10px] text-slate-400">Secondary industry filings &amp; market share telemetry</p>
-              </div>
-            </div>
-            <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">
-              {article.geographicSegregation.dominantTerritory}
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            {article.geographicSegregation.regions.map((reg, idx) => (
-              <div key={idx} className="p-3 bg-slate-50 rounded-xl border border-slate-100 space-y-1">
-                <div className="flex justify-between text-xs font-bold">
-                  <span className="text-slate-900">{reg.region}</span>
-                  <span className="text-indigo-700">{reg.sharePercentage}% Global Share</span>
-                </div>
-                <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-indigo-600 rounded-full" style={{ width: `${reg.sharePercentage}%` }} />
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
-                  <span>Key: {reg.keyMarkets}</span>
-                  <span className="text-emerald-600 font-bold">{reg.growthTrend}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-xs font-medium text-emerald-900 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Fastest Growing Region: <strong>{article.geographicSegregation.fastestGrowingRegion}</strong></span>
-          </div>
-        </div>
-      </section>
-
-      {/* SWOT Analysis Matrix */}
-      <section className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Award className="w-5 h-5 text-amber-500" />
-          <h2 className="text-xl font-black text-slate-900">Strategic SWOT Analysis Matrix</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Strengths */}
-          <div className="bg-emerald-50/50 p-5 rounded-2xl border border-emerald-200/70 space-y-2">
-            <h3 className="text-xs font-black uppercase text-emerald-900 tracking-wider flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Core Strengths &amp; Moats</span>
-            </h3>
-            <ul className="space-y-1.5">
-              {article.swotAnalysis.strengths.map((str, idx) => (
-                <li key={idx} className="text-xs text-slate-700 leading-relaxed flex items-start gap-1.5">
-                  <span className="text-emerald-500 font-black">•</span>
-                  <span>{str}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Weaknesses */}
-          <div className="bg-rose-50/50 p-5 rounded-2xl border border-rose-200/70 space-y-2">
-            <h3 className="text-xs font-black uppercase text-rose-900 tracking-wider flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-rose-600" />
-              <span>Weak Areas &amp; Consumer Friction</span>
-            </h3>
-            <ul className="space-y-1.5">
-              {article.swotAnalysis.weaknesses.map((weak, idx) => (
-                <li key={idx} className="text-xs text-slate-700 leading-relaxed flex items-start gap-1.5">
-                  <span className="text-rose-500 font-black">•</span>
-                  <span>{weak}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Opportunities */}
-          <div className="bg-blue-50/50 p-5 rounded-2xl border border-blue-200/70 space-y-2">
-            <h3 className="text-xs font-black uppercase text-blue-900 tracking-wider flex items-center gap-1.5">
-              <Lightbulb className="w-4 h-4 text-blue-600" />
-              <span>Strategic Opportunities</span>
-            </h3>
-            <ul className="space-y-1.5">
-              {article.swotAnalysis.opportunities.map((opp, idx) => (
-                <li key={idx} className="text-xs text-slate-700 leading-relaxed flex items-start gap-1.5">
-                  <span className="text-blue-500 font-black">•</span>
-                  <span>{opp}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Threats */}
-          <div className="bg-amber-50/50 p-5 rounded-2xl border border-amber-200/70 space-y-2">
-            <h3 className="text-xs font-black uppercase text-amber-900 tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-amber-600" />
-              <span>Market Threats &amp; Headwinds</span>
-            </h3>
-            <ul className="space-y-1.5">
-              {article.swotAnalysis.threats.map((thr, idx) => (
-                <li key={idx} className="text-xs text-slate-700 leading-relaxed flex items-start gap-1.5">
-                  <span className="text-amber-500 font-black">•</span>
-                  <span>{thr}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Mid-Article Compliant In-Content Ad Placement */}
-      <AdSenseAd
-        format="auto"
-        responsive={true}
-        className="my-8"
-        label="Advertisement"
-        adPlacementKey="enableArticleInContentAd"
-      />
-
-      {/* Suggested Improvements & Strategic Roadmap */}
-      <section className="bg-gradient-to-br from-slate-900 to-purple-950 text-white p-6 sm:p-8 rounded-3xl shadow-lg space-y-6">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">
-            <Lightbulb className="w-3.5 h-3.5" />
-            <span>Strategic Advisory</span>
-          </div>
-          <h2 className="text-2xl font-black tracking-tight">Suggested Improvements &amp; Roadmap</h2>
-          <p className="text-xs text-purple-200">
-            Actionable strategic priorities synthesized from market performance signals, competitor benchmarking, and consumer sentiment trends.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white/10 backdrop-blur-xs p-5 rounded-2xl border border-white/10 space-y-3">
-            <h3 className="text-xs font-black uppercase text-amber-300 tracking-wider">
-              ⚡ Immediate Action Priorities
-            </h3>
-            <ul className="space-y-2">
-              {article.suggestedImprovements.immediatePriorities.map((item, idx) => (
-                <li key={idx} className="text-xs text-purple-100 leading-relaxed flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    {idx + 1}
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="bg-white/10 backdrop-blur-xs p-5 rounded-2xl border border-white/10 space-y-3">
-            <h3 className="text-xs font-black uppercase text-purple-300 tracking-wider">
-              🚀 Long-Term Strategic Moves (2026–2030)
-            </h3>
-            <ul className="space-y-2">
-              {article.suggestedImprovements.longTermStrategicMoves.map((item, idx) => (
-                <li key={idx} className="text-xs text-purple-100 leading-relaxed flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-purple-400 text-slate-950 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    {idx + 1}
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Full 1,000+ Word Editorial Deep Dive */}
-      <section className="bg-white p-6 sm:p-10 rounded-3xl border border-slate-200 shadow-xs space-y-6">
-        <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
-          <BookOpen className="w-5 h-5 text-purple-600" />
-          <h2 className="text-xl font-black text-slate-900">Complete Research Report (1,000+ Words)</h2>
-        </div>
-
-        <div className="prose prose-purple max-w-none">
-          {renderMarkdownContent(article.fullArticleMarkdown)}
-        </div>
-      </section>
-
-      {/* Frequently Asked Questions (FAQ) Section with Rich Accordion */}
-      <section className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-        <div className="flex items-center gap-2 mb-2">
-          <HelpCircle className="w-5 h-5 text-purple-600" />
-          <h2 className="text-xl font-black text-slate-900">Frequently Asked Questions &amp; Search Queries</h2>
-        </div>
-
-        <div className="space-y-3">
-          {article.faqs.map((faq, idx) => {
-            const isExpanded = expandedFaq === idx;
-            return (
-              <div
-                key={idx}
-                className="border border-slate-200 rounded-2xl overflow-hidden transition-all"
+        {/* Breadcrumb & Action Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+          <div className="flex items-center gap-2 flex-wrap text-xs">
+            {onBack ? (
+              <button
+                onClick={onBack}
+                className="min-h-[40px] inline-flex items-center gap-1.5 font-semibold text-[#1E3A8A] hover:underline pr-2 cursor-pointer"
               >
-                <button
-                  onClick={() => setExpandedFaq(isExpanded ? null : idx)}
-                  className="w-full text-left p-4 bg-slate-50 hover:bg-slate-100 font-bold text-sm text-slate-900 flex items-center justify-between gap-4 cursor-pointer"
-                >
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 text-purple-600 transition-transform ${
-                      isExpanded ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {isExpanded && (
-                  <div className="p-4 bg-white text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-100">
-                    {faq.answer}
-                  </div>
-                )}
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Brand Insights</span>
+              </button>
+            ) : (
+              <Link
+                to="/brand-insights"
+                className="min-h-[40px] inline-flex items-center gap-1.5 font-semibold text-[#1E3A8A] hover:underline pr-2"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>All Brand Insights</span>
+              </Link>
+            )}
+
+            <span className="text-stone-400">/</span>
+            <Link
+              to={`/brands/${article.brandId}`}
+              className="font-semibold text-[#141413] hover:text-[#1E3A8A] transition-colors"
+            >
+              {article.brandName}
+            </Link>
+            <span className="text-stone-400">/</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-stone-600">
+              Editorial Analysis
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={handleCopyLink}
+              className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-medium text-[#141413] bg-white hover:bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-md transition-colors cursor-pointer"
+              title="Copy Dedicated URL"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>{copiedLink ? 'Link Copied' : 'Share Study'}</span>
+            </button>
+
+            <button
+              onClick={handleStartSurvey}
+              className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#1E3A8A] hover:bg-[#1E40AF] px-4 py-1.5 rounded-md transition-colors cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Participate in Audit</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Hero Header */}
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono uppercase tracking-[0.12em] text-stone-600">
+            <span className="text-[#9A3412] font-semibold">Market Review</span>
+            <span>·</span>
+            <span>Editorial Analysis</span>
+            <span>·</span>
+            <span className="tabular-nums">
+              {article.readingTimeMinutes} min read ({article.wordCount.toLocaleString()} words)
+            </span>
+          </div>
+
+          <h1 className="font-serif text-[clamp(1.85rem,4vw,3rem)] font-semibold text-[#141413] tracking-tight leading-[1.12]">
+            {article.brandName}: Consumer Sentiment, Demographics &amp; Strategic Brand Insights
+          </h1>
+
+          <div className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 text-base text-stone-700 leading-relaxed">
+            <strong className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1E3A8A] block mb-1.5">
+              Executive Summary
+            </strong>
+            {article.executiveSummary}
+          </div>
+
+          {/* Author Byline */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-stone-200">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-md bg-[#141413] text-white font-serif font-semibold flex items-center justify-center text-sm shrink-0">
+                {article.author.name
+                  .split(' ')
+                  .map((n) => n[0])
+                  .join('')}
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <div>
+                <div className="text-sm font-semibold text-[#141413]">{article.author.name}</div>
+                <div className="text-xs text-stone-500">
+                  {article.author.role} · {article.author.organization}
+                </div>
+              </div>
+            </div>
+            <div className="text-xs font-mono text-stone-500 tabular-nums">
+              Published {article.publishDate} · Updated {article.lastUpdated}
+            </div>
+          </div>
+        </header>
 
-      {/* Call to Action: Contribute to Study or Inquire as a Brand */}
-      <section className="bg-gradient-to-r from-purple-700 via-purple-800 to-indigo-800 text-white p-8 rounded-3xl text-center space-y-4 shadow-xl">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/30 text-purple-200 text-xs font-black border border-purple-400/30">
-          <Building2 className="w-4 h-4 text-purple-200" />
-          <span>Product Intelligence &amp; Brand Advisory</span>
-        </div>
+        {/* Editorial Benchmark Indicators */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone-200 bg-white rounded-md border border-stone-200">
+          <div className="p-4">
+            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
+              CSAT Benchmark
+            </div>
+            <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#141413] tabular-nums">
+              {article.keyMetrics.customerSatisfactionScore}%
+            </div>
+            <div className="text-[11px] text-stone-500 mt-0.5">Secondary Editorial Estimate</div>
+          </div>
 
-        <h3 className="text-2xl sm:text-3xl font-black tracking-tight max-w-xl mx-auto">
-          Want Direct Consumer Intelligence for {article.brandName}?
-        </h3>
+          <div className="p-4">
+            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
+              Advocacy (NPS)
+            </div>
+            <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#1E3A8A] tabular-nums">
+              +{article.keyMetrics.npsScore}
+            </div>
+            <div className="text-[11px] text-stone-500 mt-0.5">Secondary Editorial Estimate</div>
+          </div>
 
-        <p className="text-xs sm:text-sm text-purple-200 max-w-lg mx-auto">
-          Voice Flow 360 conducts independent market audits and bespoke consumer panels to help product and marketing leaders make data-backed decisions.
-        </p>
+          <div className="p-4">
+            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
+              Positive Sentiment
+            </div>
+            <div className="font-mono text-2xl sm:text-3xl font-semibold text-emerald-800 tabular-nums">
+              {article.keyMetrics.positiveSentiment}%
+            </div>
+            <div className="text-[11px] text-stone-500 mt-0.5 tabular-nums">
+              {article.keyMetrics.negativeSentiment}% Neg / {article.keyMetrics.neutralSentiment}% Neut
+            </div>
+          </div>
 
-        <div className="pt-2 flex flex-wrap justify-center gap-3">
-          <button
-            onClick={() => setCurrentView('for-brands')}
-            className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm rounded-2xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <Building2 className="w-4 h-4" />
-            <span>Request Brand Intelligence Audit</span>
-          </button>
+          <div className="p-4">
+            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
+              Classification
+            </div>
+            <div className="font-serif text-lg sm:text-xl font-semibold text-[#141413] mt-1">
+              Editorial Analysis
+            </div>
+            <div className="text-[11px] text-stone-500 mt-0.5">Secondary Desk Synthesis</div>
+          </div>
+        </section>
 
-          <button
-            onClick={onBack || (() => setCurrentView('brand-insights'))}
-            className="px-5 py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-2xl border border-white/20 transition-all cursor-pointer"
-          >
-            Explore Other 90+ Brand Insights
-          </button>
-        </div>
-      </section>
-    </article>
+        {/* Editorial Methodology & Sources */}
+        <section className="bg-white rounded-md p-5 sm:p-7 border border-stone-200 text-xs sm:text-sm text-stone-700 space-y-4 leading-relaxed">
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-stone-200">
+            <div className="flex items-center gap-2 font-serif font-semibold text-[#141413] text-base">
+              <ShieldCheck className="w-4 h-4 text-[#1E3A8A]" />
+              <span>Editorial Methodology, Sources &amp; Transparency Disclosure</span>
+            </div>
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#9A3412] font-semibold">
+              Editorial Analysis
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-1">
+              <span className="font-mono font-semibold text-stone-600 uppercase tracking-wider block text-[11px]">
+                Editorial Method
+              </span>
+              <p className="text-stone-700 text-xs sm:text-sm">{sourceLinks.editorialMethodText}</p>
+            </div>
+
+            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-1">
+              <span className="font-mono font-semibold text-stone-600 uppercase tracking-wider block text-[11px]">
+                Author &amp; Reviewer
+              </span>
+              <p className="text-stone-700 text-xs sm:text-sm">
+                <strong className="text-[#141413]">Author:</strong> {article.author.name} ({article.author.role})
+                <br />
+                <strong className="text-[#141413]">Audited by:</strong> Voice Flow 360 Research Standards Desk
+              </p>
+            </div>
+
+            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-2 md:col-span-2">
+              <span className="font-mono font-semibold text-stone-600 uppercase tracking-wider block text-[11px]">
+                Primary Linked Sources &amp; Public References
+              </span>
+              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                {[
+                  sourceLinks.officialPortal,
+                  sourceLinks.corporateFilings,
+                  sourceLinks.customerReviews,
+                ].map((src, idx) => (
+                  <li
+                    key={idx}
+                    className="flex flex-col p-3 bg-white rounded-md border border-stone-200 space-y-1"
+                  >
+                    <div className="flex items-center gap-1.5 font-semibold text-[#1E3A8A]">
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline truncate"
+                      >
+                        {src.label}
+                      </a>
+                    </div>
+                    <span className="text-[11px] text-stone-500 leading-snug">{src.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-1 md:col-span-2">
+              <span className="font-mono font-semibold text-[#9A3412] uppercase tracking-wider block text-[11px]">
+                Editorial Limitations &amp; Separation Notice
+              </span>
+              <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                This publication is an editorial desk synthesis based on secondary sources, not a direct respondent probability survey. Fieldwork dates, recruitment procedures, and panel sample sizes are excluded from editorial analyses because no primary panel was fielded for this report.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Consumer Perception Matrix: What People Say, Feel, Think */}
+        <section className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-[#1E3A8A]" />
+              <h2 className="font-serif text-xl font-semibold text-[#141413]">
+                What Consumers Say, Feel &amp; Think
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-stone-600">
+              <span>
+                Emotional Connection:{' '}
+                <strong className="text-[#141413]">
+                  {article.brandPerception.emotionalConnectionRating}/100
+                </strong>
+              </span>
+              <span>·</span>
+              <span>
+                Brand Trust:{' '}
+                <strong className="text-[#141413]">
+                  {article.brandPerception.brandTrustScore}/100
+                </strong>
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-[#F8F7F4] p-4 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-[#1E3A8A] tracking-wider font-semibold">
+                What People Say
+              </h3>
+              <ul className="divide-y divide-stone-200">
+                {article.brandPerception.whatPeopleSay.map((quote, idx) => (
+                  <li
+                    key={idx}
+                    className="py-2 first:pt-0 last:pb-0 text-xs sm:text-sm text-stone-700 italic leading-relaxed"
+                  >
+                    {quote}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#F8F7F4] p-4 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-[#9A3412] tracking-wider font-semibold">
+                What People Feel
+              </h3>
+              <ul className="divide-y divide-stone-200">
+                {article.brandPerception.whatPeopleFeel.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className="py-2 first:pt-0 last:pb-0 text-xs sm:text-sm text-stone-700 leading-relaxed"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#F8F7F4] p-4 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-emerald-800 tracking-wider font-semibold">
+                What People Think
+              </h3>
+              <ul className="divide-y divide-stone-200">
+                {article.brandPerception.whatPeopleThink.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className="py-2 first:pt-0 last:pb-0 text-xs sm:text-sm text-stone-700 leading-relaxed"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Demographic & Geographic Segregation */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-4">
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#1E3A8A]" />
+              <h2 className="font-serif text-lg font-semibold text-[#141413]">
+                Demographic Breakdown
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-[11px] font-mono uppercase text-stone-500 tracking-wider">
+                Age Group Representation
+              </h3>
+              {article.demographicBreakdown.ageGroups.map((age, idx) => (
+                <div key={idx} className="space-y-1">
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-[#141413]">{age.label}</span>
+                    <span className="font-mono text-[#1E3A8A] tabular-nums">{age.percentage}%</span>
+                  </div>
+                  <div className="h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#1E3A8A] rounded-full"
+                      style={{ width: `${age.percentage}%` }}
+                    />
+                  </div>
+                  {age.description && (
+                    <p className="text-[11px] text-stone-500">{age.description}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono text-stone-500 uppercase tracking-wider">
+                Gender Split
+              </span>
+              <div className="flex gap-3 font-mono tabular-nums">
+                {article.demographicBreakdown.genderSplit.map((g, idx) => (
+                  <span key={idx} className="text-stone-700">
+                    {g.label}: <strong className="text-[#141413]">{g.percentage}%</strong>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Globe2 className="w-5 h-5 text-[#1E3A8A]" />
+                <div>
+                  <h2 className="font-serif text-lg font-semibold text-[#141413]">
+                    Global Market Distribution
+                  </h2>
+                  <p className="text-[11px] text-stone-500">
+                    Secondary industry filings &amp; market share figures
+                  </p>
+                </div>
+              </div>
+              <span className="text-[11px] font-mono text-[#1E3A8A] font-semibold">
+                {article.geographicSegregation.dominantTerritory}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {article.geographicSegregation.regions.map((reg, idx) => (
+                <div
+                  key={idx}
+                  className="p-3 bg-[#F8F7F4] rounded-md border border-stone-200 space-y-1.5"
+                >
+                  <div className="flex justify-between text-xs font-medium">
+                    <span className="text-[#141413]">{reg.region}</span>
+                    <span className="font-mono text-[#1E3A8A] tabular-nums">
+                      {reg.sharePercentage}% Share
+                    </span>
+                  </div>
+                  <div className="h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#1E3A8A] rounded-full"
+                      style={{ width: `${reg.sharePercentage}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-stone-600 pt-0.5 gap-2">
+                    <span className="truncate">Key: {reg.keyMarkets}</span>
+                    <span className="text-emerald-800 font-mono font-semibold shrink-0">
+                      {reg.growthTrend}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="p-3 bg-[#F8F7F4] rounded-md border border-stone-200 text-xs text-stone-700 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span>
+                Fastest Growing Region:{' '}
+                <strong className="text-[#141413]">
+                  {article.geographicSegregation.fastestGrowingRegion}
+                </strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* SWOT Analysis Matrix */}
+        <section className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-4">
+          <div className="flex items-center gap-2 mb-2">
+            <Award className="w-5 h-5 text-[#9A3412]" />
+            <h2 className="font-serif text-xl font-semibold text-[#141413]">
+              Strategic SWOT Analysis Matrix
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-[#F8F7F4] p-5 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-emerald-800 tracking-wider font-semibold flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Core Strengths &amp; Moats</span>
+              </h3>
+              <ul className="space-y-1.5">
+                {article.swotAnalysis.strengths.map((str, idx) => (
+                  <li key={idx} className="text-xs sm:text-sm text-stone-700 leading-relaxed flex items-start gap-2">
+                    <span className="text-emerald-700 font-bold">·</span>
+                    <span>{str}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#F8F7F4] p-5 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-rose-800 tracking-wider font-semibold flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4" />
+                <span>Weak Areas &amp; Consumer Friction</span>
+              </h3>
+              <ul className="space-y-1.5">
+                {article.swotAnalysis.weaknesses.map((weak, idx) => (
+                  <li key={idx} className="text-xs sm:text-sm text-stone-700 leading-relaxed flex items-start gap-2">
+                    <span className="text-rose-700 font-bold">·</span>
+                    <span>{weak}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#F8F7F4] p-5 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-[#1E3A8A] tracking-wider font-semibold flex items-center gap-1.5">
+                <Lightbulb className="w-4 h-4" />
+                <span>Strategic Opportunities</span>
+              </h3>
+              <ul className="space-y-1.5">
+                {article.swotAnalysis.opportunities.map((opp, idx) => (
+                  <li key={idx} className="text-xs sm:text-sm text-stone-700 leading-relaxed flex items-start gap-2">
+                    <span className="text-[#1E3A8A] font-bold">·</span>
+                    <span>{opp}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-[#F8F7F4] p-5 rounded-md border border-stone-200 space-y-2.5">
+              <h3 className="text-xs font-mono uppercase text-[#9A3412] tracking-wider font-semibold flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Market Threats &amp; Headwinds</span>
+              </h3>
+              <ul className="space-y-1.5">
+                {article.swotAnalysis.threats.map((thr, idx) => (
+                  <li key={idx} className="text-xs sm:text-sm text-stone-700 leading-relaxed flex items-start gap-2">
+                    <span className="text-[#9A3412] font-bold">·</span>
+                    <span>{thr}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Mid-Article Ad Placement */}
+        <AdSenseAd
+          format="auto"
+          responsive={true}
+          className="my-8 bg-white border-stone-200"
+          label="Advertisement"
+          adPlacementKey="enableArticleInContentAd"
+        />
+
+        {/* Suggested Improvements & Strategic Roadmap */}
+        <section className="bg-[#141413] text-stone-100 p-6 sm:p-8 rounded-md border border-stone-800 space-y-6">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-amber-400">
+              Strategic Advisory
+            </p>
+            <h2 className="font-serif text-2xl font-semibold text-white tracking-tight">
+              Suggested Improvements &amp; Roadmap
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-300">
+              Actionable priorities synthesized from market performance signals, competitor benchmarking, and consumer sentiment trends.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="bg-stone-900/90 p-5 rounded-md border border-stone-800 space-y-3">
+              <h3 className="text-xs font-mono uppercase text-amber-400 tracking-wider font-semibold">
+                Immediate Action Priorities
+              </h3>
+              <ul className="space-y-2.5">
+                {article.suggestedImprovements.immediatePriorities.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className="text-xs sm:text-sm text-stone-200 leading-relaxed flex items-start gap-2.5"
+                  >
+                    <span className="w-5 h-5 rounded-sm bg-amber-400 text-[#141413] font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="bg-stone-900/90 p-5 rounded-md border border-stone-800 space-y-3">
+              <h3 className="text-xs font-mono uppercase text-blue-300 tracking-wider font-semibold">
+                Long-Term Strategic Moves (2026–2030)
+              </h3>
+              <ul className="space-y-2.5">
+                {article.suggestedImprovements.longTermStrategicMoves.map((item, idx) => (
+                  <li
+                    key={idx}
+                    className="text-xs sm:text-sm text-stone-200 leading-relaxed flex items-start gap-2.5"
+                  >
+                    <span className="w-5 h-5 rounded-sm bg-[#1E3A8A] text-white font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* Full Editorial Deep Dive */}
+        <section className="bg-white p-5 sm:p-8 rounded-md border border-stone-200 space-y-4">
+          <div className="flex items-center gap-2 pb-4 border-b border-stone-200">
+            <BookOpen className="w-5 h-5 text-[#1E3A8A]" />
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#141413]">
+              Complete Research Report
+            </h2>
+          </div>
+
+          <div className="max-w-none">{renderMarkdownContent(article.fullArticleMarkdown)}</div>
+        </section>
+
+        {/* Frequently Asked Questions Accordion */}
+        <section className="bg-white p-5 sm:p-8 rounded-md border border-stone-200 space-y-4">
+          <div className="flex items-center gap-2 mb-2">
+            <HelpCircle className="w-5 h-5 text-[#1E3A8A]" />
+            <h2 className="font-serif text-xl font-semibold text-[#141413]">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="divide-y divide-stone-200 border border-stone-200 rounded-md overflow-hidden">
+            {article.faqs.map((faq, idx) => {
+              const isExpanded = expandedFaq === idx;
+              return (
+                <div key={idx} className="bg-white">
+                  <button
+                    onClick={() => setExpandedFaq(isExpanded ? null : idx)}
+                    className="w-full min-h-[48px] text-left p-4 bg-[#F8F7F4] hover:bg-stone-100 font-medium text-sm text-[#141413] flex items-center justify-between gap-4 cursor-pointer transition-colors"
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#1E3A8A] shrink-0 transition-transform ${
+                        isExpanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isExpanded && (
+                    <div className="p-4 bg-white text-sm text-stone-700 leading-relaxed border-t border-stone-200">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Bottom Enterprise CTA */}
+        <section className="bg-[#141413] text-white p-7 sm:p-9 rounded-md border border-stone-800 text-center space-y-4">
+          <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-amber-400">
+            Product Intelligence &amp; Brand Advisory
+          </p>
+
+          <h3 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight max-w-xl mx-auto">
+            Want Direct Consumer Intelligence for {article.brandName}?
+          </h3>
+
+          <p className="text-sm text-stone-300 max-w-lg mx-auto">
+            Voice Flow 360 conducts independent market audits and bespoke consumer panels to help product and research teams make evidence-backed decisions.
+          </p>
+
+          <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3">
+            <button
+              onClick={() => setCurrentView('for-brands')}
+              className="min-h-[44px] px-6 py-3 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold text-sm rounded-md transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Building2 className="w-4 h-4" />
+              <span>Request Brand Intelligence Audit</span>
+            </button>
+
+            <button
+              onClick={onBack || (() => setCurrentView('brand-insights'))}
+              className="min-h-[44px] px-5 py-3 bg-stone-900 hover:bg-stone-800 text-stone-200 font-medium text-sm rounded-md border border-stone-700 transition-colors cursor-pointer"
+            >
+              Explore All Brand Insights
+            </button>
+          </div>
+        </section>
+      </article>
+    </div>
   );
 };

@@ -202,27 +202,25 @@ export const CustomerDashboard: React.FC = () => {
         canonicalPath="/start-earning"
       />
 
-      {/* Customer View Navigation Switcher: Active Tasks vs My Earnings (New Tab) */}
-      <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-2xs flex flex-col sm:flex-row gap-2">
+      {/* Customer View Navigation Switcher */}
+      <div className="bg-white rounded-md p-1.5 border border-stone-200 flex flex-col sm:flex-row gap-2">
         <button
           id="tab-switcher-surveys"
           onClick={() => setCurrentView('dashboard')}
-          className="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs font-black bg-slate-900 text-white shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+          className="flex-1 min-h-[44px] py-2.5 px-3 sm:px-4 rounded-md text-xs sm:text-sm font-semibold bg-[#1E3A8A] text-white flex items-center justify-center gap-2 cursor-pointer"
         >
-          <FileQuestion className="w-4 h-4 text-purple-400 shrink-0" />
+          <FileQuestion className="w-4 h-4 text-blue-200 shrink-0" />
           <span>Active Studies &amp; Tasks</span>
         </button>
 
         <button
           id="tab-switcher-earnings"
           onClick={() => setCurrentView('earnings')}
-          className="flex-1 py-2.5 px-3 sm:px-4 rounded-xl text-xs font-black bg-slate-50 hover:bg-amber-50 text-slate-700 hover:text-amber-950 border border-slate-200/80 hover:border-amber-300 transition-all flex items-center justify-center gap-2 cursor-pointer group"
+          className="flex-1 min-h-[44px] py-2.5 px-3 sm:px-4 rounded-md text-xs sm:text-sm font-semibold bg-[#F8F7F4] hover:bg-stone-100 text-[#141413] border border-stone-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
-          <Coins className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-transform shrink-0" />
+          <Coins className="w-4 h-4 text-amber-600 shrink-0" />
           <span>Participation and Rewards</span>
-          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider shrink-0">
-            Statement
-          </span>
+          <span className="font-mono text-[11px] text-stone-500 shrink-0">Statement</span>
         </button>
       </div>
 
@@ -262,38 +260,29 @@ export const CustomerDashboard: React.FC = () => {
       {/* 12-Hour Survey Quality Cooldown Banner (Rendered strictly ONLY when 5 surveys are completed!) */}
       <SurveyQualityCooldownBanner />
 
-      {/* 🚀 QUICK WORK HUB: Where to Start Working (High Contrast, Unmissable for Customers) */}
+      {/* Quick Work Hub */}
       <div
         id="start-working-now-hub"
-        className="bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border-2 border-purple-500/30 relative overflow-hidden"
+        className="bg-[#141413] rounded-md p-6 sm:p-8 text-white border border-stone-800"
       >
-        {/* Background decorative subtle glows */}
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-3 flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-300 text-slate-950 text-xs font-black uppercase tracking-wider shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
-                <span>Join a Research Study</span>
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs text-purple-200 font-semibold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Only Uncompleted Studies Shown</span>
-              </span>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-[0.12em]">
+              <span className="text-amber-400 font-semibold">Join a Research Study</span>
+              <span className="text-stone-600">·</span>
+              <span className="text-emerald-400">Only Uncompleted Studies Shown</span>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-tight">
               {nextWorkSurvey
                 ? 'Be a Part of Brand Research Studies & Earn Rewards'
-                : 'All Studies Completed! Check Back Soon'}
+                : 'All Studies Completed — Check Back Soon'}
             </h2>
 
-            <p className="text-sm text-purple-100/90 max-w-2xl leading-relaxed">
+            <p className="text-sm text-stone-300 max-w-2xl leading-relaxed">
               {nextWorkSurvey
-                ? 'Contribute your genuine consumer feedback to active brand research studies, review sponsor highlights, and receive honorarium coins credited to your wallet balance!'
-                : 'You have completed all currently active studies! Great job! Fresh research studies drop regularly, or you can invite friends for +300 coin referral rewards.'}
+                ? 'Contribute your genuine consumer feedback to active brand research studies and receive honorarium credits directly in your wallet balance.'
+                : 'You have completed all currently active studies. Fresh research studies drop regularly, or you can invite friends for +300 coin referral rewards.'}
             </p>
 
             {/* 3-Step Simple Beginner Flow */}
@@ -376,14 +365,13 @@ export const CustomerDashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Primary Action Button */}
               <button
                 id="hub-start-working-now-btn"
                 onClick={() => handleStartSurvey(nextWorkSurvey)}
-                className="w-full py-3.5 px-5 bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-sm rounded-2xl shadow-lg shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                className="w-full min-h-[44px] py-3 px-5 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold text-sm rounded-md transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Play className="w-4 h-4 fill-slate-950" />
-                <span>Join Research Study (1-Click)</span>
+                <Play className="w-4 h-4 fill-white" />
+                <span>Join Research Study</span>
               </button>
             </div>
           )}
@@ -808,16 +796,16 @@ export const CustomerDashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
-                    <div className="text-xs font-extrabold text-amber-900 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full">
+                  <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-t-0 border-stone-200 shrink-0">
+                    <div className="text-xs font-mono font-semibold text-amber-900 tabular-nums">
                       +{camp.rewardCoins} Coins
                     </div>
                     {isSurveyLimitReached ? (
-                      <span className="text-xs font-bold text-amber-800 bg-amber-100/90 px-3 py-1.5 rounded-full flex items-center gap-1 group-hover:bg-amber-200 transition-colors">
+                      <span className="min-h-[38px] text-xs font-semibold text-amber-900 bg-amber-100 px-3 py-1.5 rounded-md flex items-center gap-1">
                         Invite to Earn →
                       </span>
                     ) : (
-                      <span className="text-xs font-bold text-white bg-purple-600 group-hover:bg-purple-700 px-3 py-1.5 rounded-xl shadow-2xs transition-all flex items-center gap-1 group-hover:translate-x-0.5">
+                      <span className="min-h-[38px] text-xs font-semibold text-white bg-[#1E3A8A] group-hover:bg-[#1E40AF] px-3.5 py-1.5 rounded-md transition-colors flex items-center gap-1">
                         <span>Join Study</span>
                         <ArrowRight className="w-3 h-3" />
                       </span>

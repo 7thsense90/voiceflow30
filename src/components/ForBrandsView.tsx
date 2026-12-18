@@ -304,65 +304,61 @@ export const ForBrandsView: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#f8f9fc] text-slate-900 min-h-screen pb-20">
+    <div className="w-full bg-[#F8F7F4] text-[#141413] min-h-screen pb-16">
       <SEOHead
         title="Market Research for Brands - Conversational Studies & Consumer Intelligence | Voice Flow 360"
         description="Launch high-impact market research studies for your products or services. Reach targeted active consumer cohorts with conversational voice surveys, price sensitivity testing, and NPS intelligence."
         canonicalPath="/for-brands"
       />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-purple-950 via-slate-900 to-slate-950 text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 border-b border-purple-900/40">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(168,85,247,0.25),rgba(255,255,255,0))]" />
-        
-        <div className="relative max-w-6xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs sm:text-sm font-semibold tracking-wide uppercase">
-            <Building2 className="w-4 h-4 text-purple-400" />
-            Enterprise & Direct-to-Consumer Market Research
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white max-w-4xl mx-auto leading-[1.15]">
-            Validate Products & Capture Real Consumer Sentiment <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-300 to-indigo-300">Before You Launch</span>
-          </h1>
-
-          <p className="text-base sm:text-lg lg:text-xl text-slate-300 max-w-3xl mx-auto font-normal leading-relaxed">
-            Reach target consumer cohorts for qualitative audio feedback, Net Promoter Scores, and demographic cross-tabulation with timeline confirmed after scope review.
+      {/* Archival Enterprise Header */}
+      <section className="bg-[#141413] text-[#F8F7F4] pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b border-stone-800">
+        <div className="max-w-6xl mx-auto text-center space-y-6">
+          <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-amber-400 font-semibold">
+            Enterprise &amp; Direct-to-Consumer Market Research
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <h1 className="font-serif text-[clamp(2rem,4.2vw,3.5rem)] font-semibold tracking-tight text-white max-w-4xl mx-auto leading-[1.1]">
+            Validate Products &amp; Capture Real Consumer Sentiment Before You Launch
+          </h1>
+
+          <p className="text-base sm:text-lg text-stone-300 max-w-3xl mx-auto font-normal leading-relaxed">
+            Reach target consumer cohorts for qualitative audio feedback, Net Promoter Scores, and demographic cross-tabulation with timelines confirmed after scope review.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
             <a
               href="#inquiry-form"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-purple-600/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-md bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold text-sm sm:text-base transition-colors"
             >
               <Send className="w-4 h-4" />
-              Submit Research Brief
+              <span>Submit Research Brief</span>
             </a>
             <button
               onClick={() => setCurrentView('brand-insights')}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm sm:text-base border border-white/20 backdrop-blur transition-all"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-md bg-stone-900 hover:bg-stone-800 text-stone-100 font-medium text-sm sm:text-base border border-stone-700 transition-colors cursor-pointer"
             >
-              <BarChart3 className="w-4 h-4 text-purple-300" />
-              View Sample Brand Studies
+              <BarChart3 className="w-4 h-4 text-amber-400" />
+              <span>View Sample Brand Studies</span>
             </button>
           </div>
 
-          {/* Metric Highlights */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-10 border-t border-slate-800/80">
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-purple-400">Targeted</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">Consumer Cohorts</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-stone-800 max-w-4xl mx-auto pt-8 border-t border-stone-800">
+            <div className="p-4 text-center">
+              <div className="font-serif text-xl sm:text-2xl font-semibold text-white">Targeted</div>
+              <div className="text-xs text-stone-400 mt-1">Consumer Cohorts</div>
             </div>
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-center">
-              <div className="text-xl sm:text-2xl font-black text-indigo-400">Scoped</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">Timeline Confirmed After Scope Review</div>
+            <div className="p-4 text-center">
+              <div className="font-serif text-xl sm:text-2xl font-semibold text-white">Scoped</div>
+              <div className="text-xs text-stone-400 mt-1">Timeline Upon Scope Review</div>
             </div>
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400">Multi-Market</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">Regional Coverage</div>
+            <div className="p-4 text-center">
+              <div className="font-serif text-xl sm:text-2xl font-semibold text-white">Multi-Market</div>
+              <div className="text-xs text-stone-400 mt-1">Regional Coverage</div>
             </div>
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-amber-400">Audited</div>
-              <div className="text-xs text-slate-400 mt-1 font-medium">Multi-Factor Quality Checks</div>
+            <div className="p-4 text-center">
+              <div className="font-serif text-xl sm:text-2xl font-semibold text-amber-400">Audited</div>
+              <div className="text-xs text-stone-400 mt-1">Multi-Factor Quality Checks</div>
             </div>
           </div>
         </div>
@@ -425,28 +421,27 @@ export const ForBrandsView: React.FC = () => {
         </div>
 
         {/* Live Case Studies Callout */}
-        <div className="mt-10 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-purple-900 to-indigo-950 text-white flex flex-col md:flex-row items-center justify-between gap-6 border border-purple-800/60 shadow-xl">
+        <div className="mt-10 p-6 sm:p-8 rounded-md bg-[#141413] text-white flex flex-col md:flex-row items-center justify-between gap-6 border border-stone-800">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-200 text-xs font-semibold">
-              <Eye className="w-3.5 h-3.5" />
+            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-amber-400">
               Independent Editorial Market Research
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white">
+            </p>
+            <h3 className="font-serif text-xl sm:text-2xl font-semibold text-white">
               Want to see our editorial research methodologies?
             </h3>
-            <p className="text-sm text-purple-200 max-w-xl">
+            <p className="text-sm text-stone-300 max-w-xl">
               Browse our published <strong>Brand Insights</strong> editorial studies across 100 brands to examine our structured methodology and analysis format.
             </p>
-            <p className="text-xs text-purple-300/80 max-w-xl">
-              <em>Note: Editorial brand articles published on Voice Flow 360 are independent desk research compiled by our editorial team. They are not commissioned client case studies and do not imply commercial partnerships or endorsements by the featured brands.</em>
+            <p className="text-xs text-stone-400 max-w-xl">
+              <em>Note: Editorial brand articles published on Voice Flow 360 are independent desk research compiled by our editorial team. They are not commissioned client case studies.</em>
             </p>
           </div>
           <button
             onClick={() => setCurrentView('brand-insights')}
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-purple-950 font-bold text-sm shadow-md transition-all hover:scale-105"
+            className="min-h-[44px] w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold text-sm transition-colors cursor-pointer"
           >
-            Visit Brand Insights
-            <ExternalLink className="w-4 h-4 text-purple-700" />
+            <span>Visit Brand Insights</span>
+            <ExternalLink className="w-4 h-4" />
           </button>
         </div>
       </section>
@@ -571,16 +566,15 @@ export const ForBrandsView: React.FC = () => {
       {/* Main Submission Form Section */}
       <section id="inquiry-form" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 scroll-mt-6">
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
-          {/* Form Header */}
-          <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 p-6 sm:p-10 text-white">
+          <div className="bg-[#141413] p-6 sm:p-10 text-white border-b border-stone-800">
             <div className="max-w-3xl">
-              <span className="text-xs font-bold text-purple-300 uppercase tracking-widest inline-block mb-1">
+              <span className="text-[11px] font-mono font-semibold text-amber-400 uppercase tracking-[0.14em] inline-block mb-1.5">
                 Step-by-Step Research Brief
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black">
-                Submit Your Brand & Market Research Brief
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold">
+                Submit Your Brand &amp; Market Research Brief
               </h2>
-              <p className="text-sm sm:text-base text-purple-200 mt-2">
+              <p className="text-sm sm:text-base text-stone-300 mt-2">
                 Provide your product details, desired methodology, and target demographic requirements. Our research team will review your parameters and deploy your campaign to our verified consumer panel.
               </p>
             </div>
