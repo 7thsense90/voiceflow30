@@ -2,12 +2,18 @@ import heroEditorialDeskImg from '../assets/images/hero_editorial_desk_179758926
 import studySonyEarbudsImg from '../assets/images/study_sony_earbuds_1797589266451.jpg';
 import studyAppleWatchImg from '../assets/images/study_apple_watch_1797589269037.jpg';
 import studyGamingConsoleImg from '../assets/images/study_gaming_console_1797589270073.jpg';
+import gtaLaunchEconomicsImg from '../assets/images/gta_launch_economics_1797590486312.jpg';
+import gtaConsolePerformanceImg from '../assets/images/gta_console_performance_1797590485358.jpg';
+import gtaCloudPcOutlookImg from '../assets/images/gta_cloud_pc_outlook_1797590486809.jpg';
 
 export const EDITORIAL_ASSETS = {
   heroDesk: heroEditorialDeskImg,
   sonyEarbuds: studySonyEarbudsImg,
   appleWatch: studyAppleWatchImg,
   gamingConsole: studyGamingConsoleImg,
+  gtaLaunchEconomics: gtaLaunchEconomicsImg,
+  gtaConsolePerformance: gtaConsolePerformanceImg,
+  gtaCloudPcOutlook: gtaCloudPcOutlookImg,
 } as const;
 
 export interface EditorialCoverSpec {
@@ -29,6 +35,36 @@ export function getEditorialCoverSpec(
   const lowerCat = (category || '').toLowerCase();
 
   // Direct high-resolution photography assignments for marquee studies
+  if (lowerSlug.includes('gta-6-launch-economics')) {
+    return {
+      imageSrc: EDITORIAL_ASSETS.gtaLaunchEconomics,
+      surfaceClass: 'bg-stone-200',
+      accentColor: '#9A3412',
+      monogram: 'GTA VI ECONOMICS',
+      kicker: 'Launch & Pricing Study',
+    };
+  }
+
+  if (lowerSlug.includes('gta-6-console-performance')) {
+    return {
+      imageSrc: EDITORIAL_ASSETS.gtaConsolePerformance,
+      surfaceClass: 'bg-stone-800',
+      accentColor: '#1E3A8A',
+      monogram: 'CONSOLE BENCHMARK',
+      kicker: 'Technical Performance',
+    };
+  }
+
+  if (lowerSlug.includes('gta-6-goty-cloud-streaming')) {
+    return {
+      imageSrc: EDITORIAL_ASSETS.gtaCloudPcOutlook,
+      surfaceClass: 'bg-stone-200',
+      accentColor: '#1E3A8A',
+      monogram: 'CLOUD & PC OUTLOOK',
+      kicker: 'Platform Ecosystem',
+    };
+  }
+
   if (lowerSlug.includes('sony-wf-1000xm6') || lowerBrand === 'br_sony_electronics') {
     return {
       imageSrc: EDITORIAL_ASSETS.sonyEarbuds,

@@ -295,45 +295,90 @@ function render404Seo(origin: string, requestPath: string): PageSeoResult {
   };
 }
 
+function formatInlineMarkdownForSsr(text: string): string {
+  return escapeHtml(text)
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(
+      /\[(.*?)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-purple-700 underline">$1</a>'
+    );
+}
+
 function simpleMarkdownToHtml(markdown: string): string {
   if (!markdown) return '';
   const lines = markdown.split('\n');
   const htmlParts: string[] = [];
   let inList = false;
+  let tableRows: string[][] = [];
+
+  const flushTable = () => {
+    if (tableRows.length > 0) {
+      const [header, ...rows] = tableRows;
+      htmlParts.push(
+        `<div class="overflow-x-auto my-4"><table class="w-full text-left border-collapse text-sm border border-slate-200"><thead><tr class="bg-slate-50 border-b border-slate-200">${header
+          .map((c) => `<th class="py-2 px-3 font-semibold text-slate-900">${formatInlineMarkdownForSsr(c)}</th>`)
+          .join('')}</tr></thead><tbody>${rows
+          .map(
+            (r) =>
+              `<tr class="border-b border-slate-100">${r
+                .map((c) => `<td class="py-2 px-3 text-slate-700">${formatInlineMarkdownForSsr(c)}</td>`)
+                .join('')}</tr>`
+          )
+          .join('')}</tbody></table></div>`
+      );
+      tableRows = [];
+    }
+  };
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
-    if (!line) {
+
+    if (line.startsWith('|') && line.endsWith('|')) {
       if (inList) {
         htmlParts.push('</ul>');
         inList = false;
+      }
+      if (line.replace(/[|\s:-]/g, '').length === 0) continue;
+      tableRows.push(line.split('|').slice(1, -1).map((c) => c.trim()));
+      continue;
+    } else {
+      flushTable();
+    }
+
+    if (!line || line === '---') {
+      if (inList) {
+        htmlParts.push('</ul>');
+        inList = false;
+      }
+      if (line === '---') {
+        htmlParts.push('<hr class="my-6 border-slate-200" />');
       }
       continue;
     }
 
     if (line.startsWith('### ')) {
       if (inList) { htmlParts.push('</ul>'); inList = false; }
-      htmlParts.push(`<h3 class="text-lg font-bold text-slate-900 mt-6 mb-2">${escapeHtml(line.slice(4))}</h3>`);
+      htmlParts.push(`<h3 class="text-lg font-bold text-slate-900 mt-6 mb-2">${formatInlineMarkdownForSsr(line.slice(4))}</h3>`);
     } else if (line.startsWith('## ')) {
       if (inList) { htmlParts.push('</ul>'); inList = false; }
-      htmlParts.push(`<h2 class="text-xl font-bold text-slate-900 mt-8 mb-3 pb-2 border-b border-slate-200">${escapeHtml(line.slice(3))}</h2>`);
+      htmlParts.push(`<h2 class="text-xl font-bold text-slate-900 mt-8 mb-3 pb-2 border-b border-slate-200">${formatInlineMarkdownForSsr(line.slice(3))}</h2>`);
     } else if (line.startsWith('# ')) {
       if (inList) { htmlParts.push('</ul>'); inList = false; }
-      htmlParts.push(`<h1 class="text-2xl font-bold text-slate-900 mt-8 mb-4">${escapeHtml(line.slice(2))}</h1>`);
+      htmlParts.push(`<h1 class="text-2xl font-bold text-slate-900 mt-8 mb-4">${formatInlineMarkdownForSsr(line.slice(2))}</h1>`);
     } else if (line.startsWith('- ') || line.startsWith('* ')) {
       if (!inList) {
         htmlParts.push('<ul class="list-disc list-inside space-y-1.5 my-3 text-slate-700">');
         inList = true;
       }
-      const itemContent = escapeHtml(line.slice(2)).replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>');
-      htmlParts.push(`<li>${itemContent}</li>`);
+      htmlParts.push(`<li>${formatInlineMarkdownForSsr(line.slice(2))}</li>`);
     } else {
       if (inList) { htmlParts.push('</ul>'); inList = false; }
-      const formatted = escapeHtml(line).replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>');
-      htmlParts.push(`<p class="text-slate-700 leading-relaxed mb-4">${formatted}</p>`);
+      htmlParts.push(`<p class="text-slate-700 leading-relaxed mb-4">${formatInlineMarkdownForSsr(line)}</p>`);
     }
   }
 
+  flushTable();
   if (inList) {
     htmlParts.push('</ul>');
   }

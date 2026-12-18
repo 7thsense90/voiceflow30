@@ -359,13 +359,13 @@ export const BrandResearchStudyDetail: React.FC<BrandResearchStudyDetailProps> =
         description={article.excerpt}
         canonicalPath={`/brand-research-studies/${article.slug}`}
         ogType="article"
-        ogImage={article.cover_image_url}
+        ogImage={heroImageSrc || article.cover_image_url}
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: article.title,
           description: article.excerpt,
-          image: article.cover_image_url,
+          image: heroImageSrc || article.cover_image_url,
           datePublished: article.published_at || article.created_at,
           dateModified: article.updated_at || article.published_at || article.created_at,
           author: {

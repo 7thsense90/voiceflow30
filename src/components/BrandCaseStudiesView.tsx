@@ -138,6 +138,42 @@ export const BrandCaseStudiesView: React.FC = () => {
     const list: UnifiedCaseStudy[] = [];
     const seenIds = new Set<string>();
 
+    // Anchor with timely product & market research monographs (including Dec 2026 GTA 6 studies)
+    researchArticles
+      .filter((ra) => ra.status === 'published')
+      .forEach((ra) => {
+        if (!seenIds.has(ra.id) && !seenIds.has(ra.slug)) {
+          seenIds.add(ra.id);
+          seenIds.add(ra.slug);
+          const wordCount = ra.body.split(/\s+/).filter(Boolean).length;
+          const readTime = Math.max(2, Math.ceil(wordCount / 200));
+
+          list.push({
+            id: ra.id,
+            brandId: ra.brand_id,
+            brandName: ra.brand_name,
+            slug: ra.slug,
+            title: ra.title,
+            excerpt: ra.excerpt,
+            coverImage: ra.cover_image_url,
+            category: ra.category,
+            sectorName: ra.category,
+            rating: 0,
+            totalResponses: ra.valid_responses_count || 0,
+            readTimeMinutes: readTime,
+            publishedDate: ra.published_at
+              ? new Date(ra.published_at).toLocaleDateString('en-US', {
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : 'Recent',
+            isDeepDive: true,
+            studyType: ra.valid_responses_count ? 'Empirical Study' : 'Editorial Analysis',
+            articlePath: `/brand-research-studies/${ra.slug}`,
+          });
+        }
+      });
+
     const baseArticles = [...FEATURED_BRAND_ARTICLES];
     getPublishedBrandArticles().forEach((art) => {
       if (!baseArticles.some((b) => b.brandId === art.brandId)) {
@@ -173,41 +209,6 @@ export const BrandCaseStudiesView: React.FC = () => {
         highlights: art.suggestedImprovements?.immediatePriorities?.slice(0, 2),
       });
     });
-
-    researchArticles
-      .filter((ra) => ra.status === 'published')
-      .forEach((ra) => {
-        if (!seenIds.has(ra.id) && !seenIds.has(ra.slug)) {
-          seenIds.add(ra.id);
-          seenIds.add(ra.slug);
-          const wordCount = ra.body.split(/\s+/).filter(Boolean).length;
-          const readTime = Math.max(2, Math.ceil(wordCount / 200));
-
-          list.push({
-            id: ra.id,
-            brandId: ra.brand_id,
-            brandName: ra.brand_name,
-            slug: ra.slug,
-            title: ra.title,
-            excerpt: ra.excerpt,
-            coverImage: ra.cover_image_url,
-            category: ra.category,
-            sectorName: ra.category,
-            rating: 0,
-            totalResponses: ra.valid_responses_count || 0,
-            readTimeMinutes: readTime,
-            publishedDate: ra.published_at
-              ? new Date(ra.published_at).toLocaleDateString('en-US', {
-                  month: 'short',
-                  year: 'numeric',
-                })
-              : 'Recent',
-            isDeepDive: true,
-            studyType: ra.valid_responses_count ? 'Empirical Study' : 'Editorial Analysis',
-            articlePath: `/brand-research-studies/${ra.slug}`,
-          });
-        }
-      });
 
     return list;
   }, [researchArticles, campaigns, responses]);
@@ -327,6 +328,10 @@ export const BrandCaseStudiesView: React.FC = () => {
   }, [allCaseStudies]);
 
   const handleStudyClick = (study: UnifiedCaseStudy) => {
+    if (study.articlePath?.startsWith('/brand-research-studies/')) {
+      navigateToResearchArticle(study.slug);
+      return;
+    }
     const brandArt = getBrandArticle(study.brandId) || findBrandArticleBySlugOrPath(study.slug);
     if (brandArt) {
       setCurrentView('brand-study', true, study.brandId, getBrandStudyPath(brandArt));

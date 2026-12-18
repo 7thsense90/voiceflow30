@@ -613,6 +613,72 @@ export function getBrandSourceLinks(brandId?: string, brandName?: string, articl
     }
   }
 
+  if (normSlug.includes('gta-6-launch-economics')) {
+    return {
+      officialPortal: {
+        label: 'Take-Two Interactive Official Press Release (GTA VI Records)',
+        url: 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records',
+        note: 'Official corporate announcement detailing record entertainment launch sales and pre-order performance',
+      },
+      corporateFilings: {
+        label: 'IGN Launch Sales Report ($3.79B Day-One & Circana Tracking)',
+        url: 'https://www.ign.com/articles/gta-6-is-the-biggest-entertainment-launch-of-all-time-at-379-billion-on-day-one',
+        note: 'Verified launch-day dollar sales, 32.5M pre-orders, and U.S. Circana console market impact',
+      },
+      customerReviews: {
+        label: 'Eurogamer Retail Analysis: Discless Code-in-a-Box Controversy',
+        url: 'https://www.eurogamer.net/gta-6-discless-release-code-in-a-box-gamestop-ceo',
+        note: 'Coverage of $79.99 baseline pricing and retail/collector reaction to discless boxed releases',
+      },
+      editorialMethodText:
+        'Synthesized through secondary desk research: analyzing official publisher disclosures, Circana/GameDiscoverCo market tracking reported by major trade outlets, and verified retail pricing documentation.',
+    };
+  }
+
+  if (normSlug.includes('gta-6-console-performance')) {
+    return {
+      officialPortal: {
+        label: 'Rockstar Games Official Grand Theft Auto VI Portal',
+        url: 'https://www.rockstargames.com/VI/trailer-1',
+        note: 'Official Rockstar Games console title overview and platform release details (PS5 & Xbox Series X/S)',
+      },
+      corporateFilings: {
+        label: 'Digital Foundry Big Console Comparison (PS5 vs. PS5 Pro vs. Xbox Series X/S)',
+        url: 'https://www.digitalfoundry.net/features/the-big-gta-6-console-comparison-ps5-vs-ps5-pro-xbox-series-x-and-series-s',
+        note: 'Frame-rate stability, PSSR upscaling, ray-traced shadows, and ~212 GB storage analysis across consoles',
+      },
+      customerReviews: {
+        label: 'Eurogamer Technical Report: 30 FPS Architecture Limits',
+        url: 'https://www.eurogamer.net/gta-6-30-fps-platforms-absolute-limit',
+        note: 'Technical reporting on CPU simulation demands and why 60 FPS modes are absent on launch hardware',
+      },
+      editorialMethodText:
+        'Synthesized through secondary desk research: analyzing independent frame-time hardware testing from Digital Foundry, Eurogamer technical reporting, and official Rockstar platform specifications.',
+    };
+  }
+
+  if (normSlug.includes('gta-6-goty-cloud-streaming')) {
+    return {
+      officialPortal: {
+        label: 'Samsung UK Newsroom: GTA 6 on Smart TVs via Xbox Cloud Gaming',
+        url: 'https://news.samsung.com/uk/samsung-brings-grand-theft-auto-vito-smart-tvs-via-xbox-cloud-gaming',
+        note: 'Official Samsung disclosure expanding GTA 6 streaming access via Samsung Gaming Hub without a console',
+      },
+      corporateFilings: {
+        label: 'Eurogamer Coverage: The Game Awards 2026 Nominees & Recognition',
+        url: 'https://www.eurogamer.net/game-awards-2026-nominees-full-list-gta-6',
+        note: 'Full awards nomination record and ceremony recognition across Game of the Year and craft categories',
+      },
+      customerReviews: {
+        label: 'IGN Report: Rockstar Leadership on GTA 6 Game of the Year Win',
+        url: 'https://www.ign.com/articles/people-still-want-great-single-player-experiences-says-rockstars-rob-nelson-as-gta-6-wins-goty-at-the-game-awards-2026',
+        note: 'Post-awards developer commentary on single-player storytelling demand alongside GamesBeat PC outlook context',
+      },
+      editorialMethodText:
+        'Synthesized through secondary desk research: distinguishing confirmed corporate announcements and awards records from unconfirmed industry reporting on future PC launch timing.',
+    };
+  }
+
   // Check curated source dictionary first
   const curatedKey =
     Object.keys(CURATED_BRAND_SOURCES).find(
