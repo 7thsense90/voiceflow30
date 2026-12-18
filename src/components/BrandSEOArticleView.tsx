@@ -22,10 +22,6 @@ import {
   ShieldCheck,
   Building2,
   Share2,
-  Volume2,
-  VolumeX,
-  Play,
-  Pause,
   ChevronDown,
   MessageSquare,
   HelpCircle,
@@ -39,8 +35,6 @@ interface BrandSEOArticleViewProps {
 
 export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ article, onBack }) => {
   const { campaigns, startChat, setCurrentView } = useApp();
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [audioSpeed, setAudioSpeed] = useState<number>(1);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
   const [copiedLink, setCopiedLink] = useState(false);
   const [readingProgress, setReadingProgress] = useState(0);
@@ -338,7 +332,7 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
           {article.executiveSummary}
         </p>
 
-        {/* Author Byline & Simulated Audio Narration */}
+        {/* Author Byline */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-700 to-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
@@ -351,58 +345,24 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
               </div>
             </div>
           </div>
-
-          {/* Interactive Simulated Narration Player */}
-          <div className="inline-flex items-center gap-2 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
-            <button
-              onClick={() => setIsPlayingAudio(!isPlayingAudio)}
-              className="inline-flex items-center gap-1.5 text-purple-700 hover:text-purple-900 font-bold cursor-pointer"
-            >
-              {isPlayingAudio ? (
-                <>
-                  <Pause className="w-4 h-4 fill-purple-700" />
-                  <span>Pause Audio Summary</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4 fill-purple-700" />
-                  <span>Listen to Article</span>
-                </>
-              )}
-            </button>
-
-            {isPlayingAudio && (
-              <div className="flex items-center gap-1 px-2 py-0.5 bg-purple-100 rounded text-purple-800 text-[10px] font-bold animate-pulse">
-                <Volume2 className="w-3 h-3" />
-                <span>Playing @ {audioSpeed}x</span>
-              </div>
-            )}
-
-            <button
-              onClick={() => {
-                const nextSpeed = audioSpeed === 1 ? 1.25 : audioSpeed === 1.25 ? 1.5 : 1;
-                setAudioSpeed(nextSpeed);
-              }}
-              className="text-[11px] font-bold text-slate-500 hover:text-slate-800 ml-1 cursor-pointer"
-            >
-              {audioSpeed}x
-            </button>
+          <div className="text-[11px] font-medium text-slate-500">
+            Published: {article.publishDate} • Updated: {article.lastUpdated}
           </div>
         </div>
       </header>
 
-      {/* Primary KPI Scorecard Grid */}
+      {/* Editorial Benchmark Indicators */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="p-3 bg-purple-50/50 rounded-2xl border border-purple-100">
-          <div className="text-[11px] font-bold text-purple-700 uppercase tracking-wider mb-1">Customer CSAT</div>
+          <div className="text-[11px] font-bold text-purple-700 uppercase tracking-wider mb-1">CSAT Benchmark</div>
           <div className="text-3xl font-black text-purple-950">{article.keyMetrics.customerSatisfactionScore}%</div>
-          <div className="text-[10px] font-semibold text-purple-700 mt-0.5">Satisfaction Index</div>
+          <div className="text-[10px] font-semibold text-purple-700 mt-0.5">Secondary Editorial Estimate</div>
         </div>
 
         <div className="p-3 bg-indigo-50/50 rounded-2xl border border-indigo-100">
-          <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider mb-1">Net Promoter (NPS)</div>
+          <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider mb-1">Advocacy (NPS)</div>
           <div className="text-3xl font-black text-indigo-950">+{article.keyMetrics.npsScore}</div>
-          <div className="text-[10px] font-semibold text-indigo-700 mt-0.5">Customer Advocacy</div>
+          <div className="text-[10px] font-semibold text-indigo-700 mt-0.5">Secondary Editorial Estimate</div>
         </div>
 
         <div className="p-3 bg-emerald-50/50 rounded-2xl border border-emerald-100">
@@ -412,9 +372,9 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
         </div>
 
         <div className="p-3 bg-amber-50/50 rounded-2xl border border-amber-100">
-          <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1">Analysis Type</div>
+          <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-1">Classification</div>
           <div className="text-xl sm:text-2xl font-black text-amber-950 mt-1">Editorial Analysis</div>
-          <div className="text-[10px] font-semibold text-amber-700 mt-0.5">Market Synthesis Desk</div>
+          <div className="text-[10px] font-semibold text-amber-700 mt-0.5">Secondary Desk Synthesis</div>
         </div>
       </section>
 
@@ -731,7 +691,6 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
 
       {/* Mid-Article Compliant In-Content Ad Placement */}
       <AdSenseAd
-        slot="5544332211"
         format="auto"
         responsive={true}
         className="my-8"

@@ -1,6 +1,4 @@
 # Robots.txt for Voice Flow 360
-# Directs search engines (Googlebot, Bingbot, etc.) to index crawlable public URLs
-
 User-agent: Mediapartners-Google
 Allow: /
 
@@ -14,20 +12,16 @@ Allow: /about
 Allow: /360-earning
 Allow: /how-to-earn
 Allow: /for-brands
-Allow: /start-earning
-Allow: /surveys
-Allow: /quizzes
-Allow: /brands
-Allow: /brands/*
 Allow: /brand-insights
 Allow: /brand-insights/*
 Allow: /brand-research-studies
 Allow: /brand-research-studies/*
-Allow: /product-reviews
-Allow: /news
-Allow: /rewards
 Allow: /research-methodology
-Allow: /referrals
+Allow: /research-methodology/*
+Allow: /rewards-and-withdrawals
+Allow: /product-reviews
+Allow: /public-product-reviews
+Allow: /news
 Allow: /faq
 Allow: /privacy
 Allow: /terms
@@ -40,12 +34,11 @@ Allow: /sitemap
 Disallow: /admin
 Disallow: /admin/*
 Disallow: /api/
+Disallow: /my-earnings
+Disallow: /wallet
+Disallow: /dashboard
 Disallow: /profile
 Disallow: /login
 Disallow: /register
-Disallow: /wallet
-Disallow: /my-earnings
-Disallow: /dashboard
 
-# XML Sitemap Location
 Sitemap: https://voiceflow360.com/sitemap.xml

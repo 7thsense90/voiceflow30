@@ -15,6 +15,8 @@ import {
   getPublishedBrandArticles,
   findBrandBySlugOrId,
   BrandSEOArticle,
+  FEATURED_BRAND_ARTICLES,
+  BRAND_ARTICLES_MAP,
 } from '../src/data/brandArticles';
 import { RAW_100_BRANDS, BrandMeta } from '../src/data/brandsData';
 import { LAUNCHED_PRODUCTS } from '../src/data/productReviewsData';
@@ -245,7 +247,7 @@ export function getPageSeoAndContent(requestPath: string): PageSeoResult {
     case '/brand-case-studies':
     case '/case-studies':
     case '/':
-      return renderHomepageSeo(origin);
+      return renderHomepageSeo(origin, cleanPath);
 
     default:
       return render404Seo(origin, cleanPath);
@@ -761,7 +763,7 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
         </section>
 
         <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h2 class="text-xl font-bold text-slate-900">Key Verified Intelligence &amp; Performance KPIs</h2>
+          <h2 class="text-xl font-bold text-slate-900">Editorial Benchmark Indicators (Secondary Synthesis)</h2>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
               <div class="text-2xl font-black text-purple-600">${article.keyMetrics.customerSatisfactionScore}%</div>
@@ -892,7 +894,8 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
 function renderBrandDetailSeo(origin: string, brand: BrandMeta): PageSeoResult {
   const canonicalUrl = `${origin}/brands/${brand.id}`;
   const title = `${brand.name} Consumer Feedback & Market Research | Voice Flow 360`;
-  const description = `Verified consumer feedback, product review sentiment, and community satisfaction ratings for ${brand.name} (${brand.sector}) on Voice Flow 360.`;
+  const description = `Independent brand profile, product focus, and consumer research overview for ${brand.name} (${brand.sector}) on Voice Flow 360.`;
+  const fullEditorial = BRAND_ARTICLES_MAP[brand.id];
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
@@ -906,7 +909,7 @@ function renderBrandDetailSeo(origin: string, brand: BrandMeta): PageSeoResult {
         <div class="inline-block px-3 py-0.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full">
           Sector: ${escapeHtml(brand.sector)} &bull; Category: ${escapeHtml(brand.category)}
         </div>
-        <h1 class="text-3xl font-extrabold text-slate-900">${escapeHtml(brand.name)} Market Intelligence</h1>
+        <h1 class="text-3xl font-extrabold text-slate-900">${escapeHtml(brand.name)} Brand Profile</h1>
         <p class="text-slate-600 text-base leading-relaxed">${escapeHtml(brand.description)}</p>
       </header>
 
@@ -916,32 +919,21 @@ function renderBrandDetailSeo(origin: string, brand: BrandMeta): PageSeoResult {
         <p class="text-sm text-slate-600">Official Website: <a href="${escapeHtml(brand.website)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brand.website)}</a></p>
       </section>
 
-      <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-        <h2 class="text-lg font-bold text-slate-900">Research Methodology &amp; Fieldwork Disclosures</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
-          <div><strong class="text-slate-800">Fieldwork Dates:</strong> January 14, 2026 – March 30, 2026 (Continuous panel cycle)</div>
-          <div><strong class="text-slate-800">Recruitment Method:</strong> Registered consumer panel participants</div>
-          <div><strong class="text-slate-800">Participant Incentive:</strong> 100 reward coins per completed, quality-screened response</div>
-          <div><strong class="text-slate-800">Quality Checks:</strong> Self-reported product ownership and automated attention verification</div>
-        </div>
-        <div class="pt-2 border-t border-slate-200 text-xs text-slate-600 space-y-1">
-          <div><strong class="text-slate-800">CSAT Calculation:</strong> CSAT (% satisfied) is calculated as the percentage of respondents rating 4 or 5 stars out of 5 on a standardized 5-point scale.</div>
-          <div><strong class="text-slate-800">NPS Calculation:</strong> NPS (-100 to +100) is calculated as % Promoters (ratings 9–10 or 5 stars) minus % Detractors (ratings 0–6 or 1–3 stars) divided by total rating submissions.</div>
-          <div><strong class="text-slate-800">Rating Calculation:</strong> Average Star Rating is the unweighted arithmetic mean across all approved 1–5 scale evaluation responses.</div>
-          <div><strong class="text-slate-800">Limitations:</strong> Non-probability opt-in panel sample; metrics reflect survey respondents and are not statistically weighted for national demographic representativeness.</div>
-        </div>
+      ${fullEditorial ? `
+      <section class="bg-purple-50 border border-purple-200 rounded-2xl p-6 space-y-3">
+        <h2 class="text-lg font-bold text-purple-950">Full Editorial Research Analysis Available</h2>
+        <p class="text-sm text-purple-900 leading-relaxed">${escapeHtml(fullEditorial.executiveSummary)}</p>
+        <a href="${getBrandStudyPath(fullEditorial)}" class="inline-block px-5 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-purple-700">
+          Read Full ${escapeHtml(brand.name)} Analysis &rarr;
+        </a>
       </section>
+      ` : ''}
 
       <section class="space-y-4">
-        <h2 class="text-xl font-bold text-slate-900">Consumer Feedback &amp; Survey Participation</h2>
+        <h2 class="text-xl font-bold text-slate-900">Independent Editorial Coverage</h2>
         <p class="text-sm text-slate-700 leading-relaxed">
-          Voice Flow 360 members frequently review and evaluate products from ${escapeHtml(brand.name)}. Active studies evaluate user experience, pricing perception, feature satisfaction, and overall brand recommendation.
+          Voice Flow 360 catalogs ${escapeHtml(brand.name)} within its independent ${escapeHtml(brand.sector)} directory. Explore our published <a href="/brand-research-studies" class="text-purple-600 underline">Brand Research Studies</a> and <a href="/research-methodology" class="text-purple-600 underline">Research Methodology</a> library to review our evaluation standards.
         </p>
-        <div class="pt-2">
-          <a href="/start-earning" class="inline-block px-5 py-2.5 bg-purple-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-purple-700">
-            Check Active ${escapeHtml(brand.name)} Surveys
-          </a>
-        </div>
       </section>
     </div>
   `;
@@ -953,6 +945,8 @@ function renderBrandDetailSeo(origin: string, brand: BrandMeta): PageSeoResult {
     ogType: 'website',
     keywords: DEFAULT_KEYWORDS,
     htmlContent,
+    // Keep thin stub brand directory profiles out of Google index unless backed by a full editorial report
+    robots: fullEditorial ? 'index, follow' : 'noindex, follow',
   };
 }
 
@@ -1653,16 +1647,21 @@ function renderMethodologyArticleSeo(origin: string, article: EducationalArticle
  */
 function renderSitemapDirectorySeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/sitemap-directory`;
-  const publishedBrandStudies = getPublishedBrandArticles();
-  const totalPublished = 22 + RESEARCH_METHODOLOGY_ARTICLES.length + publishedBrandStudies.length + RAW_100_BRANDS.length;
+  const publishedBrandStudies =
+    getPublishedBrandArticles().length > 0 ? getPublishedBrandArticles() : FEATURED_BRAND_ARTICLES;
+  const totalPublished =
+    18 +
+    RESEARCH_METHODOLOGY_ARTICLES.length +
+    publishedBrandStudies.length +
+    INITIAL_RESEARCH_ARTICLES.length;
   const title = 'Published Platform Directory & Sitemap - Voice Flow 360';
-  const description = `Complete navigation hierarchy and directory of all ${totalPublished} published pages, research articles, methodology guides, and brand profiles on Voice Flow 360.`;
+  const description = `Complete navigation hierarchy and directory of all ${totalPublished} published editorial pages, research articles, and methodology guides on Voice Flow 360.`;
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-8">
       <header class="border-b border-slate-200 pb-6 space-y-2">
         <h1 class="text-3xl font-extrabold text-slate-900">Published Platform Directory &amp; Sitemap</h1>
-        <p class="text-slate-600 text-sm">Comprehensive index of published research reports, methodology articles, brand profiles, and platform views (${totalPublished} published pages).</p>
+        <p class="text-slate-600 text-sm">Comprehensive index of published research reports, methodology articles, and platform views (${totalPublished} published pages).</p>
       </header>
 
       <section class="space-y-4">
@@ -1671,17 +1670,31 @@ function renderSitemapDirectorySeo(origin: string): PageSeoResult {
           <li><a href="/" class="text-purple-600 hover:underline">Home</a></li>
           <li><a href="/about" class="text-purple-600 hover:underline">About Voice Flow 360</a></li>
           <li><a href="/for-brands" class="text-purple-600 hover:underline">For Brands</a></li>
-          <li><a href="/how-to-earn" class="text-purple-600 hover:underline">How to Earn</a></li>
+          <li><a href="/how-to-earn" class="text-purple-600 hover:underline">How It Works</a></li>
           <li><a href="/earnings-disclaimer" class="text-purple-600 hover:underline">Earnings Disclaimer</a></li>
-          <li><a href="/brands" class="text-purple-600 hover:underline">100+ Brands Directory</a></li>
+          <li><a href="/brand-research-studies" class="text-purple-600 hover:underline">Brand Research Studies</a></li>
           <li><a href="/brand-insights" class="text-purple-600 hover:underline">Brand Insights</a></li>
           <li><a href="/product-reviews" class="text-purple-600 hover:underline">Product Reviews</a></li>
           <li><a href="/research-methodology" class="text-purple-600 hover:underline">Research Methodology Hub</a></li>
           <li><a href="/rewards-and-withdrawals" class="text-purple-600 hover:underline">Rewards Policy</a></li>
+          <li><a href="/news" class="text-purple-600 hover:underline">Platform News</a></li>
           <li><a href="/faq" class="text-purple-600 hover:underline">FAQ &amp; Help</a></li>
           <li><a href="/privacy" class="text-purple-600 hover:underline">Privacy Policy</a></li>
           <li><a href="/terms" class="text-purple-600 hover:underline">Terms of Service</a></li>
           <li><a href="/contact" class="text-purple-600 hover:underline">Contact Us</a></li>
+        </ul>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Featured Product Research Studies</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+          ${INITIAL_RESEARCH_ARTICLES.map((ra) => `
+            <li>
+              <a href="/brand-research-studies/${escapeHtml(ra.slug)}" class="text-purple-600 hover:underline">
+                ${escapeHtml(ra.title)}
+              </a>
+            </li>
+          `).join('')}
         </ul>
       </section>
 
@@ -1699,17 +1712,15 @@ function renderSitemapDirectorySeo(origin: string): PageSeoResult {
       </section>
 
       <section class="space-y-4">
-        <h2 class="text-xl font-bold text-slate-900">Verified Brand Research Articles</h2>
+        <h2 class="text-xl font-bold text-slate-900">Brand Editorial Analyses</h2>
         <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
-          ${publishedBrandStudies.length > 0 ? publishedBrandStudies.map((art) => `
+          ${publishedBrandStudies.map((art) => `
             <li>
               <a href="${getBrandStudyPath(art)}" class="text-purple-600 hover:underline">
                 ${escapeHtml(art.brandName)}: ${escapeHtml(art.metaTitle)}
               </a>
             </li>
-          `).join('') : `
-            <li class="text-slate-500 italic">Verified studies are published as survey datasets are finalized.</li>
-          `}
+          `).join('')}
         </ul>
       </section>
     </div>
@@ -1768,35 +1779,49 @@ function renderBrandDirectorySeo(origin: string): PageSeoResult {
  */
 function renderBrandInsightsIndexSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/brand-insights`;
-  const title = 'Brand Insights & Real-Time Sentiment Analytics | Voice Flow 360';
-  const description = 'Explore aggregate consumer sentiment metrics, survey satisfaction scores, and feedback benchmarks across industries.';
-  const publishedBrandStudies = getPublishedBrandArticles().slice(0, 10);
+  const title = 'Brand Insights & Editorial Market Intelligence | Voice Flow 360';
+  const description = 'Explore independent editorial analyses, product evaluations, and consumer market benchmarks across 30+ global technology, gaming, and consumer brands.';
+  const publishedBrandStudies =
+    getPublishedBrandArticles().length > 0
+      ? getPublishedBrandArticles().slice(0, 12)
+      : FEATURED_BRAND_ARTICLES.slice(0, 12);
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-5xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-8">
       <header class="border-b border-slate-200 pb-6 space-y-2">
         <h1 class="text-3xl font-extrabold text-slate-900">Brand Insights &amp; Market Intelligence</h1>
-        <p class="text-slate-600 text-sm">Empirical consumer feedback benchmarks across gaming, technology, streaming, and retail.</p>
+        <p class="text-slate-600 text-sm">Independent editorial analyses and product evaluations across consumer electronics, gaming, audio, and software.</p>
       </header>
       <div class="space-y-4">
-        <h2 class="text-xl font-bold text-slate-900">Featured Research Reports</h2>
-        ${publishedBrandStudies.length > 0 ? `
+        <h2 class="text-xl font-bold text-slate-900">Featured Editorial Analyses</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           ${publishedBrandStudies.map((art) => `
-            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <article class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Editorial Analysis &bull; ${escapeHtml(art.brandName)}</div>
               <h3 class="font-bold text-slate-900 text-base">
-                <a href="${getBrandStudyPath(art)}" class="hover:text-purple-600">${escapeHtml(art.brandName)}: ${escapeHtml(art.metaTitle)}</a>
+                <a href="${getBrandStudyPath(art)}" class="hover:text-purple-600">${escapeHtml(art.metaTitle)}</a>
               </h3>
               <p class="text-xs text-slate-600 line-clamp-3">${escapeHtml(art.executiveSummary)}</p>
-              <div class="text-xs text-purple-700 font-semibold pt-1">
-                Satisfaction: ${art.keyMetrics.customerSatisfactionScore}% &bull; Sample: ${art.keyMetrics.verifiedResponsesAnalyzed.toLocaleString()}
+              <div class="text-xs text-slate-500 font-medium pt-1">
+                ${art.readingTimeMinutes} min read &bull; Updated ${escapeHtml(art.lastUpdated)}
               </div>
-            </div>
+            </article>
           `).join('')}
         </div>
-        ` : `
-        <p class="text-sm text-slate-500 italic">New verified studies are published automatically as real survey responses accumulate for each brand. Check back soon.</p>
-        `}
+      </div>
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h2 class="text-xl font-bold text-slate-900">Published Brand Research Studies</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${INITIAL_RESEARCH_ARTICLES.filter((a) => a.status === 'published').map((ra) => `
+            <article class="p-5 rounded-2xl bg-white border border-slate-200 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">${escapeHtml(ra.category)} &bull; ${escapeHtml(ra.brand_name)}</div>
+              <h3 class="font-bold text-slate-900 text-base">
+                <a href="/brand-research-studies/${escapeHtml(ra.slug)}" class="hover:text-purple-600">${escapeHtml(ra.title)}</a>
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-3">${escapeHtml(ra.excerpt)}</p>
+            </article>
+          `).join('')}
+        </div>
       </div>
     </div>
   `;
@@ -1816,15 +1841,37 @@ function renderBrandInsightsIndexSeo(origin: string): PageSeoResult {
  */
 function renderNewsPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/news`;
-  const title = 'News, Releases & Monthly Payout Reports | Voice Flow 360';
-  const description = 'Official bulletins, feature updates, new brand partnerships, and monthly payout transparency statistics.';
+  const title = 'News, Platform Updates & Operational Policies | Voice Flow 360';
+  const description = 'Official bulletins covering Voice Flow 360 platform features, rewards policy standards, quality review procedures, and editorial research publications.';
 
   const htmlContent = `
-    <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
+    <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-8">
       <header class="border-b border-slate-200 pb-6 space-y-2">
-        <h1 class="text-3xl font-extrabold text-slate-900">Platform News &amp; Bulletins</h1>
-        <p class="text-slate-600 text-sm">Stay updated on new study releases, payout records, and brand drops.</p>
+        <h1 class="text-3xl font-extrabold text-slate-900">Platform News &amp; Operational Bulletins</h1>
+        <p class="text-slate-600 text-sm">Official releases, transparent rewards policy standards, quality review procedures, and editorial research updates.</p>
       </header>
+      <section class="space-y-5">
+        <article class="p-6 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-purple-700 uppercase tracking-wider">Platform Feature &bull; September 2026</div>
+          <h2 class="text-xl font-bold text-slate-900">Conversational Survey Engine &amp; Daily Participation Pacing</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">Our interactive chat interface guides participants through structured conversational surveys, logging earned coins directly to pending balances with daily participation pacing of up to 5 completed activities per day to preserve survey attentiveness.</p>
+        </article>
+        <article class="p-6 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Rewards Policy &bull; August 2026</div>
+          <h2 class="text-xl font-bold text-slate-900">Transparent Rewards Policy &amp; Monthly Quality Review Cycle</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">Voice Flow 360 operates a fixed conversion ratio of 100 coins = $1.00 USD with a standardized 2,000-coin ($20.00 USD) minimum withdrawal threshold. Approved coins transfer to the Redeemable Wallet on the 1st of each month for Direct Bank Transfer or Cryptocurrency payouts.</p>
+        </article>
+        <article class="p-6 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Research Desk &bull; August 2026</div>
+          <h2 class="text-xl font-bold text-slate-900">Launch of Independent Brand Intelligence &amp; Editorial Analysis Desk</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">Our editorial desk publishes independent product evaluations, brand strategies, and market trend reports grounded in official manufacturer technical documentation, regulatory disclosures, and laboratory benchmarks.</p>
+        </article>
+        <article class="p-6 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-amber-700 uppercase tracking-wider">Quality &amp; Privacy &bull; July 2026</div>
+          <h2 class="text-xl font-bold text-slate-900">Response Quality Auditing &amp; Privacy Protection Architecture</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">Multi-stage quality auditing screens survey submissions for rushed completion times, contradictory responses, and automated bot activity while integrating Google Consent Mode v2 for granular user cookie controls.</p>
+        </article>
+      </section>
     </div>
   `;
 
@@ -1843,15 +1890,19 @@ function renderNewsPageSeo(origin: string): PageSeoResult {
  */
 function renderReferralsPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/referrals`;
-  const title = 'Referral Program - Earn Lifetime Friend Bonuses | Voice Flow 360';
-  const description = 'Invite friends to Voice Flow 360 and earn 300 bonus coins plus 10% lifetime referral matching rewards.';
+  const title = 'Referral Program - Voice Flow 360';
+  const description = 'Learn how Voice Flow 360 registered members can invite eligible participants using their account referral code.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
       <header class="border-b border-slate-200 pb-6 space-y-2">
         <h1 class="text-3xl font-extrabold text-slate-900">Voice Flow 360 Referral Program</h1>
-        <p class="text-slate-600 text-sm">Share your referral link with colleagues and fellow consumer insight contributors.</p>
+        <p class="text-slate-600 text-sm">Registered panel members can invite eligible adult participants and earn referral credits subject to our Rewards &amp; Withdrawals Policy.</p>
       </header>
+      <section class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-sm text-slate-700">
+        <p>Referral rewards are credited only after invited participants complete registration and pass standard quality verification checks.</p>
+        <p><a href="/rewards-and-withdrawals" class="text-purple-600 underline font-semibold">Review Rewards &amp; Withdrawals Policy</a></p>
+      </section>
     </div>
   `;
 
@@ -1862,6 +1913,7 @@ function renderReferralsPageSeo(origin: string): PageSeoResult {
     ogType: 'website',
     keywords: DEFAULT_KEYWORDS,
     htmlContent,
+    robots: 'noindex, follow',
   };
 }
 
@@ -1870,15 +1922,18 @@ function renderReferralsPageSeo(origin: string): PageSeoResult {
  */
 function renderSurveysCatalogSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/surveys`;
-  const title = 'Survey Catalog & Live Brand Drops | Voice Flow 360';
-  const description = 'Browse available conversational surveys, sponsor brands, and high-coin feedback opportunities.';
+  const title = 'Survey Participation Hub | Voice Flow 360';
+  const description = 'Participate in available conversational consumer research studies on Voice Flow 360.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
       <header class="border-b border-slate-200 pb-6 space-y-2">
-        <h1 class="text-3xl font-extrabold text-slate-900">Active Market Research Surveys</h1>
-        <p class="text-slate-600 text-sm">Select an active consumer research drop to begin your conversational feedback session.</p>
+        <h1 class="text-3xl font-extrabold text-slate-900">Consumer Research Survey Participation</h1>
+        <p class="text-slate-600 text-sm">Sign in or register as an eligible adult participant to view matched conversational research sessions and quality standards.</p>
       </header>
+      <section class="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-sm text-slate-700">
+        <p>Browse our published <a href="/brand-research-studies" class="text-purple-600 underline font-semibold">Brand Research Studies</a> or review our <a href="/research-methodology" class="text-purple-600 underline font-semibold">Research Methodology</a> before participating.</p>
+      </section>
     </div>
   `;
 
@@ -1889,6 +1944,7 @@ function renderSurveysCatalogSeo(origin: string): PageSeoResult {
     ogType: 'website',
     keywords: DEFAULT_KEYWORDS,
     htmlContent,
+    robots: 'noindex, follow',
   };
 }
 
@@ -1897,14 +1953,14 @@ function renderSurveysCatalogSeo(origin: string): PageSeoResult {
  */
 function renderStartEarningSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/start-earning`;
-  const title = 'Brand Research Studies & Participant Rewards | Voice Flow 360';
-  const description = 'Be a part of brand research studies and earn rewards. Explore live conversational studies, share consumer feedback, and build your redeemable balance.';
+  const title = 'Participant Workspace | Voice Flow 360';
+  const description = 'Access your Voice Flow 360 participant queue, study eligibility, and rewards ledger.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
       <header class="border-b border-slate-200 pb-6 space-y-2">
-        <h1 class="text-3xl font-extrabold text-slate-900">Brand Research Study Hub</h1>
-        <p class="text-slate-600 text-sm">Be a part of brand research studies and earn rewards. Access your personalized study queue, daily trivia bonuses, and rewards wallet.</p>
+        <h1 class="text-3xl font-extrabold text-slate-900">Voice Flow 360 Participant Hub</h1>
+        <p class="text-slate-600 text-sm">Sign in to access your personalized study queue, review completed responses, and manage your rewards ledger.</p>
       </header>
     </div>
   `;
@@ -1916,6 +1972,7 @@ function renderStartEarningSeo(origin: string): PageSeoResult {
     ogType: 'website',
     keywords: DEFAULT_KEYWORDS,
     htmlContent,
+    robots: 'noindex, nofollow',
   };
 }
 
@@ -1982,11 +2039,15 @@ function renderPublicProductReviewsSeo(origin: string): PageSeoResult {
 /**
  * 19. Brand Case Studies & Homepage SSR (/brand-case-studies and /)
  */
-function renderHomepageSeo(origin: string): PageSeoResult {
-  const canonicalUrl = `${origin}/brand-case-studies`;
-  const title = 'Brand Case Studies & Market Intelligence | Voice Flow 360';
-  const description = 'Comprehensive consumer sentiment analyses, benchmark evaluations, and empirical case studies across leading global brands. Participate in studies and earn rewards.';
-  const homepageFeaturedStudies = getPublishedBrandArticles().slice(0, 6);
+function renderHomepageSeo(origin: string, requestPath: string = '/'): PageSeoResult {
+  const canonicalUrl = requestPath === '/' ? `${origin}/` : `${origin}/brand-case-studies`;
+  const title = 'Voice Flow 360 - Independent Consumer Research & Brand Case Studies';
+  const description = 'Independent editorial brand case studies, product evaluations, research methodology guides, and conversational consumer feedback on Voice Flow 360.';
+  const homepageFeaturedStudies =
+    getPublishedBrandArticles().length > 0
+      ? getPublishedBrandArticles().slice(0, 6)
+      : FEATURED_BRAND_ARTICLES.slice(0, 6);
+  const featuredCmsStudies = INITIAL_RESEARCH_ARTICLES.filter((a) => a.status === 'published');
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-5xl mx-auto px-4 py-10 text-slate-800 font-sans space-y-12">
@@ -1995,76 +2056,100 @@ function renderHomepageSeo(origin: string): PageSeoResult {
           Consumer Market Research &amp; Brand Insights
         </div>
         <h1 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-          Share your opinions. Help businesses understand consumers.
+          Independent Brand Research &amp; Consumer Intelligence
         </h1>
         <p class="text-lg text-slate-600 leading-relaxed">
-          Participate in available research studies and receive the reward shown for eligible, accepted responses. Study availability and rewards vary.
+          Explore source-backed editorial brand case studies, product hardware evaluations, and transparent consumer research methodology on Voice Flow 360.
         </p>
         <div class="pt-2 flex flex-wrap justify-center gap-3">
-          <a href="/start-earning" class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-colors">
-            Join a Brand Research Study
+          <a href="/brand-research-studies" class="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm rounded-xl shadow-md transition-colors">
+            Explore Brand Research Studies
           </a>
-          <a href="/for-brands" class="px-6 py-3 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 transition-colors">
-            For Enterprise Brands
+          <a href="/research-methodology" class="px-6 py-3 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm rounded-xl border border-slate-300 transition-colors">
+            Read Research Methodology
           </a>
         </div>
       </header>
 
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
-          <h2 class="text-lg font-bold text-slate-900">Conversational Surveys</h2>
+          <h2 class="text-lg font-bold text-slate-900">Source-Backed Editorial Analysis</h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Forget clunky 50-page survey grids. Engage in natural, intuitive chat dialogues tailored to your real consumer experiences.
+            In-depth product and brand evaluations citing manufacturer specifications, newsroom disclosures, and independent laboratory benchmarks.
           </p>
         </div>
         <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
-          <h2 class="text-lg font-bold text-slate-900">Transparent Honorariums</h2>
+          <h2 class="text-lg font-bold text-slate-900">Transparent Research Methodology</h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Eligible, accepted survey responses receive the stated study reward. Cash out via transparent payout rails with defined thresholds.
+            Published methodological standards detailing response quality auditing, sample limitations, and clear separation between editorial synthesis and panel surveys.
           </p>
         </div>
         <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-2">
-          <h2 class="text-lg font-bold text-slate-900">Published Research Studies</h2>
+          <h2 class="text-lg font-bold text-slate-900">Conversational Feedback Panel</h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Browse our growing library of consumer intelligence reports, built entirely from verified Voice Flow 360 survey responses.
+            Eligible adult participants can join structured conversational surveys subject to our published quality audit and <a href="/rewards-and-withdrawals" class="text-purple-600 underline">Rewards Policy</a>.
           </p>
         </div>
       </section>
 
+      ${featuredCmsStudies.length > 0 ? `
       <section class="space-y-6">
         <div class="flex items-center justify-between border-b border-slate-200 pb-4">
           <div>
-            <h2 class="text-2xl font-black text-slate-900">Featured Brand Research Studies</h2>
-            <p class="text-xs sm:text-sm text-slate-500">In-depth empirical consumer studies based on verified panelist submissions.</p>
+            <h2 class="text-2xl font-black text-slate-900">Latest Product Research Studies</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Detailed technical and consumer evaluations with primary reference citations.</p>
+          </div>
+          <a href="/brand-research-studies" class="text-xs font-bold text-purple-600 hover:underline">
+            All Research Studies &rarr;
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          ${featuredCmsStudies.map((ra) => `
+            <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">
+                ${escapeHtml(ra.category)} &bull; ${escapeHtml(ra.brand_name)}
+              </span>
+              <h3 class="font-bold text-slate-900 text-base leading-snug">
+                <a href="/brand-research-studies/${escapeHtml(ra.slug)}" class="hover:text-purple-600">
+                  ${escapeHtml(ra.title)}
+                </a>
+              </h3>
+              <p class="text-xs text-slate-600 line-clamp-3">${escapeHtml(ra.excerpt)}</p>
+            </article>
+          `).join('')}
+        </div>
+      </section>
+      ` : ''}
+
+      <section class="space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900">Featured Brand Case Studies</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Comprehensive editorial analyses across leading global consumer brands.</p>
           </div>
           <a href="/brand-insights" class="text-xs font-bold text-purple-600 hover:underline">
-            View Published Studies &rarr;
+            View All Case Studies &rarr;
           </a>
         </div>
 
-        ${homepageFeaturedStudies.length > 0 ? `
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           ${homepageFeaturedStudies.map((art) => `
-            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
+            <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-2">
               <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md">
-                ${escapeHtml(art.brandName)}
+                Editorial Analysis &bull; ${escapeHtml(art.brandName)}
               </span>
               <h3 class="font-bold text-slate-900 text-sm leading-snug">
                 <a href="${getBrandStudyPath(art)}" class="hover:text-purple-600">
                   ${escapeHtml(art.metaTitle)}
                 </a>
               </h3>
-              <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(art.executiveSummary)}</p>
-              <div class="pt-2 flex items-center justify-between text-[11px] text-slate-400">
-                <span>CSAT: <strong class="text-slate-700">${art.keyMetrics.customerSatisfactionScore}%</strong></span>
-                <span>NPS: <strong class="text-slate-700">${art.keyMetrics.npsScore > 0 ? '+' : ''}${art.keyMetrics.npsScore}</strong></span>
+              <p class="text-xs text-slate-500 line-clamp-3">${escapeHtml(art.executiveSummary)}</p>
+              <div class="pt-2 text-[11px] text-slate-400">
+                ${art.readingTimeMinutes} min read &bull; ${escapeHtml(art.author.name)}
               </div>
-            </div>
+            </article>
           `).join('')}
         </div>
-        ` : `
-        <p class="text-sm text-slate-500 italic">New verified brand studies are published automatically as real survey responses accumulate. Check back soon.</p>
-        `}
       </section>
     </div>
   `;

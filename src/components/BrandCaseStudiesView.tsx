@@ -292,7 +292,7 @@ export const BrandCaseStudiesView: React.FC = () => {
       <SEOHead
         title="Brand Case Studies & Market Intelligence | Voice Flow 360"
         description="Comprehensive consumer sentiment analyses, benchmark evaluations, and empirical case studies across leading global brands. Participate in studies and earn rewards."
-        canonicalUrl="https://voiceflow360.com/brand-case-studies"
+        canonicalPath={typeof window !== 'undefined' && window.location.pathname === '/brand-case-studies' ? '/brand-case-studies' : '/'}
       />
 
       {/* Hero Header Section */}

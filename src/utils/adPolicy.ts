@@ -34,13 +34,8 @@ export function cleanupAdArtifacts(): void {
   if (typeof window === 'undefined') return;
 
   try {
-    // 1. Remove ad script element
-    const scriptEl = document.getElementById('google-adsense-script');
-    if (scriptEl && scriptEl.parentNode) {
-      scriptEl.parentNode.removeChild(scriptEl);
-    }
-
-    // 2. Remove all ad tags, iframes, and auto-ads inserted by Google
+    // 1. Remove all ad tags, iframes, and auto-ads inserted by Google on restricted views
+    // (Keep the <head> AdSense verification script intact; Google Consent Mode v2 controls cookie usage)
     const adSelectors = [
       '.google-auto-placed',
       'iframe[id*="aswift"]',

@@ -15,6 +15,9 @@ import {
   sendSingleCustomerEmail,
 } from "./server/emailService";
 import { injectSeoAndContent, getPageSeoAndContent } from "./server/seoRenderer";
+import { BRAND_STUDY_PATHS } from "./src/data/brandArticles";
+import { INITIAL_RESEARCH_ARTICLES } from "./src/data/initialResearchArticles";
+import { RESEARCH_METHODOLOGY_ARTICLES } from "./src/data/researchMethodologyArticles";
 
 dotenv.config();
 
@@ -442,7 +445,7 @@ async function startServer() {
   });
 
   // Google AdSense Authorized Digital Sellers (ads.txt)
-  const adsTxtContent = "google.com, pub-9382580390401269, DIRECT, f08c47fec0942fa0\ngoogle.com, pub-2513423020167554, DIRECT, f08c47fec0942fa0\n";
+  const adsTxtContent = "google.com, pub-2513423020167554, DIRECT, f08c47fec0942fa0\n";
   app.all(["/ads.txt", "/ads.txt/", "/app-ads.txt"], (_req, res) => {
     res.header("Content-Type", "text/plain; charset=utf-8");
     res.header("Cache-Control", "public, max-age=86400");
@@ -451,7 +454,7 @@ async function startServer() {
   });
 
   // Dynamic SEO Robots.txt
-  app.get("/robots.txt", (req, res) => {
+  app.get("/robots.txt", (_req, res) => {
     const robotsContent = `# Robots.txt for Voice Flow 360
 User-agent: Mediapartners-Google
 Allow: /
@@ -466,11 +469,6 @@ Allow: /about
 Allow: /360-earning
 Allow: /how-to-earn
 Allow: /for-brands
-Allow: /start-earning
-Allow: /surveys
-Allow: /quizzes
-Allow: /brands
-Allow: /brands/*
 Allow: /brand-insights
 Allow: /brand-insights/*
 Allow: /brand-research-studies
@@ -481,7 +479,6 @@ Allow: /rewards-and-withdrawals
 Allow: /product-reviews
 Allow: /public-product-reviews
 Allow: /news
-Allow: /referrals
 Allow: /faq
 Allow: /privacy
 Allow: /terms
@@ -510,7 +507,7 @@ Sitemap: https://voiceflow360.com/sitemap.xml
 
   // Comprehensive XML Sitemap for Google Search Console and Search Engines
   // Intercepts /sitemap.xml, /sitemap, /sitemap/, /sitemaps.xml, /sitemap_index.xml, and /sitemap.xml/
-  // Ensuring Google Search Console NEVER encounters an HTML SPA page or non-production domain
+  // Includes only rich, indexable editorial and informational pages (no thin stub or private routes)
   const sitemapPaths = [
     "/sitemap.xml",
     "/sitemap",
@@ -520,101 +517,38 @@ Sitemap: https://voiceflow360.com/sitemap.xml
     "/sitemap.xml/",
   ];
 
-  app.all(sitemapPaths, (req, res) => {
-    // Canonical production domain for Google Search Console verification & indexing
+  app.all(sitemapPaths, (_req, res) => {
     const baseUrl = 'https://voiceflow360.com';
 
     const staticRoutes = [
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/about', priority: '0.9', changefreq: 'weekly' },
-      { path: '/start-earning', priority: '0.95', changefreq: 'hourly' },
-      { path: '/360-earning', priority: '0.9', changefreq: 'daily' },
+      { path: '/360-earning', priority: '0.85', changefreq: 'weekly' },
       { path: '/how-to-earn', priority: '0.85', changefreq: 'weekly' },
       { path: '/for-brands', priority: '0.9', changefreq: 'weekly' },
-      { path: '/surveys', priority: '0.9', changefreq: 'hourly' },
-      { path: '/quizzes', priority: '0.85', changefreq: 'daily' },
-      { path: '/brands', priority: '0.85', changefreq: 'daily' },
-      { path: '/brand-insights', priority: '0.85', changefreq: 'daily' },
-      { path: '/news', priority: '0.75', changefreq: 'weekly' },
-      { path: '/referrals', priority: '0.7', changefreq: 'weekly' },
+      { path: '/brand-insights', priority: '0.9', changefreq: 'daily' },
+      { path: '/brand-research-studies', priority: '0.9', changefreq: 'daily' },
+      { path: '/research-methodology', priority: '0.85', changefreq: 'weekly' },
+      { path: '/product-reviews', priority: '0.85', changefreq: 'weekly' },
+      { path: '/news', priority: '0.8', changefreq: 'weekly' },
+      { path: '/rewards-and-withdrawals', priority: '0.8', changefreq: 'weekly' },
+      { path: '/earnings-disclaimer', priority: '0.7', changefreq: 'monthly' },
       { path: '/faq', priority: '0.8', changefreq: 'weekly' },
       { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
       { path: '/terms', priority: '0.5', changefreq: 'monthly' },
       { path: '/contact', priority: '0.6', changefreq: 'monthly' },
-      { path: '/rewards-and-withdrawals', priority: '0.8', changefreq: 'weekly' },
-      { path: '/research-methodology', priority: '0.8', changefreq: 'weekly' },
-      { path: '/earnings-disclaimer', priority: '0.7', changefreq: 'monthly' },
-      { path: '/brand-research-studies', priority: '0.85', changefreq: 'daily' },
-      { path: '/product-reviews', priority: '0.85', changefreq: 'daily' },
       { path: '/sitemap-directory', priority: '0.7', changefreq: 'weekly' },
     ];
 
-    // All 5 Dedicated Published Research Methodology Articles
-    const methodologyArticlePaths = [
-      "/research-methodology/how-conversational-surveys-work",
-      "/research-methodology/how-response-quality-is-assessed",
-      "/research-methodology/how-to-interpret-survey-sample-sizes",
-      "/research-methodology/how-participant-compensation-works",
-      "/research-methodology/how-consumer-feedback-informs-product-decisions",
-    ];
+    const researchStudyPaths = INITIAL_RESEARCH_ARTICLES
+      .filter((a) => a.status === 'published')
+      .map((a) => `/brand-research-studies/${a.slug}`);
 
-    // All 30 Dedicated In-Depth SEO Brand Research Study Pages
-    const brandStudyPaths = [
-      "/brand-insights/sony-playstation-user-research-study",
-      "/brand-insights/nintendo-user-research-study",
-      "/brand-insights/valve-steam-user-research-study",
-      "/brand-insights/microsoft-xbox-user-research-study",
-      "/brand-insights/epic-games-user-research-study",
-      "/brand-insights/riot-games-user-research-study",
-      "/brand-insights/roblox-corporation-user-research-study",
-      "/brand-insights/blizzard-entertainment-user-research-study",
-      "/brand-insights/ea-sports-user-research-study",
-      "/brand-insights/rockstar-games-user-research-study",
-      "/brand-insights/ubisoft-connect-user-research-study",
-      "/brand-insights/cd-projekt-red-user-research-study",
-      "/brand-insights/capcom-user-research-study",
-      "/brand-insights/square-enix-user-research-study",
-      "/brand-insights/apple-user-research-study",
-      "/brand-insights/samsung-electronics-user-research-study",
-      "/brand-insights/google-pixel-user-research-study",
-      "/brand-insights/microsoft-surface-user-research-study",
-      "/brand-insights/bose-user-research-study",
-      "/brand-insights/sony-audio-cameras-user-research-study",
-      "/brand-insights/dji-drones-gimbals-user-research-study",
-      "/brand-insights/logitech-g-mx-user-research-study",
-      "/brand-insights/razer-user-research-study",
-      "/brand-insights/openai-chatgpt-user-research-study",
-      "/brand-insights/notion-user-research-study",
-      "/brand-insights/figma-user-research-study",
-      "/brand-insights/discord-user-research-study",
-      "/brand-insights/dell-technologies-user-research-study",
-      "/brand-insights/asus-rog-user-research-study",
-      "/brand-insights/unity-technologies-user-research-study",
-    ];
+    const methodologyArticlePaths = RESEARCH_METHODOLOGY_ARTICLES.map(
+      (m) => `/research-methodology/${m.slug}`
+    );
 
-    // All 100 Cataloged Consumer Brands
-    const all100BrandIds = [
-      "br_playstation", "br_nintendo", "br_steam", "br_xbox", "br_epicgames",
-      "br_riotgames", "br_roblox", "br_blizzard", "br_ea_sports", "br_rockstar",
-      "br_ubisoft", "br_cdprojekt", "br_capcom", "br_square_enix", "br_unity",
-      "br_apple", "br_samsung", "br_google_pixel", "br_microsoft_surface", "br_dell",
-      "br_asus_rog", "br_lenovo", "br_hp", "br_sony_electronics", "br_lg_oled",
-      "br_bose", "br_gopro", "br_dji", "br_logitech", "br_razer",
-      "br_openai", "br_notion", "br_figma", "br_canva", "br_discord",
-      "br_slack", "br_zoom", "br_github", "br_duolingo", "br_grammarly",
-      "br_adobe", "br_dropbox", "br_spotify", "br_netflix", "br_youtube_premium",
-      "br_starbucks", "br_mcdonalds", "br_chipotle", "br_dominos", "br_subway",
-      "br_cocacola", "br_pepsi", "br_redbull", "br_nespresso", "br_oatly",
-      "br_dunkin", "br_shakeshack", "br_tacobell", "br_beyondmeat", "br_benandjerrys",
-      "br_nike", "br_adidas", "br_lululemon", "br_zara", "br_hm",
-      "br_uniqlo", "br_gymshark", "br_patagonia", "br_levis", "br_underarmour",
-      "br_tesla", "br_porsche", "br_bmw", "br_mercedes", "br_toyota",
-      "br_hyundai_ev", "br_ford", "br_rivian", "br_lucid", "br_volvo",
-      "br_airbnb", "br_uber", "br_lyft", "br_booking", "br_delta",
-      "br_marriott", "br_expedia", "br_hilton", "br_emirates", "br_doordash",
-      "br_amazon", "br_shopify", "br_target", "br_walmart", "br_ebay",
-      "br_etsy", "br_bestbuy", "br_sephora", "br_ikea", "br_costco",
-    ];
+    const brandStudyPaths = Array.from(new Set(Object.values(BRAND_STUDY_PATHS)));
 
     const today = new Date().toISOString().split('T')[0];
 
@@ -625,11 +559,17 @@ Sitemap: https://voiceflow360.com/sitemap.xml
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
   </url>`),
+      ...researchStudyPaths.map(rPath => `  <url>
+    <loc>${baseUrl}${rPath}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>`),
       ...methodologyArticlePaths.map(mPath => `  <url>
     <loc>${baseUrl}${mPath}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>`),
       ...brandStudyPaths.map(studyPath => `  <url>
     <loc>${baseUrl}${studyPath}</loc>
@@ -637,12 +577,6 @@ Sitemap: https://voiceflow360.com/sitemap.xml
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>`),
-      ...all100BrandIds.map(bId => `  <url>
-    <loc>${baseUrl}/brands/${bId}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.75</priority>
-  </url>`)
     ].join('\n');
 
     const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>

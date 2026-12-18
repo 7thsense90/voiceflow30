@@ -296,10 +296,6 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-2 py-0.5 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Survey Engine Operational</span>
-            </span>
             <Link to="/privacy" className="hover:text-slate-300 transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-slate-300 transition-colors">Terms</Link>
             <Link to="/rewards-and-withdrawals" className="hover:text-slate-300 transition-colors">Rewards Policy</Link>
