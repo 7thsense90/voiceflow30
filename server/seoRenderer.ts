@@ -33,11 +33,67 @@ export interface PageSeoResult {
   description: string;
   canonicalUrl: string;
   ogType: 'website' | 'article';
+  ogImage?: string;
   keywords: string;
   structuredData?: Record<string, unknown>;
   htmlContent: string;
   is404?: boolean;
   robots?: string;
+}
+
+function clampSeoTitle(raw: string, maxLen = 64): string {
+  const clean = (raw || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return 'Voice Flow 360 – Consumer Research & Brand Studies';
+  if (clean.length <= maxLen && /voice flow 360/i.test(clean)) return clean;
+
+  const brandSuffix = ' | Voice Flow 360';
+  const stripped = clean
+    .replace(/\s*\|\s*Voice Flow 360 Research Methodology$/i, '')
+    .replace(/\s*[|\-–]\s*Voice Flow 360$/i, '')
+    .trim();
+
+  if (stripped.length + brandSuffix.length <= maxLen) {
+    return `${stripped}${brandSuffix}`;
+  }
+  if (stripped.length <= maxLen) {
+    return stripped;
+  }
+
+  const yearMatch = stripped.match(/(\s*\(20\d{2}\))$/);
+  const yearSuffix = yearMatch ? yearMatch[1] : '';
+  const core = yearSuffix ? stripped.slice(0, -yearSuffix.length).trim() : stripped;
+
+  const sepIdx = core.search(/[:–|]/);
+  if (sepIdx >= 24) {
+    const left = core.slice(0, sepIdx).trim();
+    if (left.length + yearSuffix.length + brandSuffix.length <= maxLen) {
+      return `${left}${yearSuffix}${brandSuffix}`;
+    }
+    if (left.length + yearSuffix.length <= maxLen) {
+      return `${left}${yearSuffix}`;
+    }
+  }
+
+  const budget = maxLen - yearSuffix.length - 1;
+  const sliced = core.slice(0, budget);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = (lastSpace > 24 ? sliced.slice(0, lastSpace) : sliced).replace(/[,:;–\-&\s]+$/, '');
+  return `${trimmed}…${yearSuffix}`;
+}
+
+function clampSeoDescription(raw: string, maxLen = 158): string {
+  const clean = (raw || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return (lastSpace > 90 ? sliced.slice(0, lastSpace) : sliced).replace(/[.,;:\s]+$/, '') + '…';
+}
+
+function formatBrandStudyTitle(brandName: string, metaTitle: string): string {
+  const cleanMeta = (metaTitle || '').trim();
+  const hasBrand = cleanMeta.toLowerCase().includes(brandName.toLowerCase());
+  const base = hasBrand ? cleanMeta : `${brandName}: ${cleanMeta}`;
+  return clampSeoTitle(base);
 }
 
 function escapeHtml(str: string): string {
@@ -292,6 +348,7 @@ function render404Seo(origin: string, requestPath: string): PageSeoResult {
     keywords: DEFAULT_KEYWORDS,
     htmlContent,
     is404: true,
+    robots: 'noindex, nofollow',
   };
 }
 
@@ -392,8 +449,8 @@ function simpleMarkdownToHtml(markdown: string): string {
 function renderBrandResearchStudiesIndexSeo(origin: string, articles: ResearchArticle[]): PageSeoResult {
   const publishedArticles = articles.filter((a) => a.status === 'published');
   const canonicalUrl = `${origin}/brand-research-studies`;
-  const title = `Brand Research Studies & Market Intelligence | Voice Flow 360`;
-  const description = `Independent editorial analysis of consumer products, brand strategies and market trends, based on publicly available sources. Each article includes its sources and limitations.`;
+  const title = `Brand Research Studies & Intelligence | Voice Flow 360`;
+  const description = `Independent editorial analysis of consumer products, brand strategies, and market trends with full public citations and scope notes.`;
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -514,8 +571,11 @@ function renderBrandResearchStudiesIndexSeo(origin: string, articles: ResearchAr
  */
 function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArticle): PageSeoResult {
   const canonicalUrl = `${origin}/brand-research-studies/${article.slug}`;
-  const title = `${article.title} | Voice Flow 360`;
-  const description = article.excerpt;
+  const title = article.title.includes('Voice Flow 360') ? article.title : `${article.title} | Voice Flow 360`;
+  const description = clampSeoDescription(article.excerpt);
+  const articleImage = article.cover_image_url && /^https?:\/\//i.test(article.cover_image_url)
+    ? article.cover_image_url
+    : `${origin}/og-image.png`;
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -525,8 +585,8 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
       '@id': canonicalUrl,
     },
     headline: article.title,
-    description: article.excerpt,
-    image: article.cover_image_url || `${origin}/favicon.ico`,
+    description,
+    image: articleImage,
     datePublished: article.published_at || article.created_at,
     dateModified: article.updated_at || article.published_at || article.created_at,
     author: {
@@ -704,6 +764,7 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
     description,
     canonicalUrl,
     ogType: 'article',
+    ogImage: articleImage,
     keywords: `${article.brand_name}, ${article.category}, brand research study, consumer sentiment, market analysis, Voice Flow 360`,
     structuredData,
     htmlContent,
@@ -716,8 +777,8 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
 function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoResult {
   const canonicalPath = getBrandStudyPath(article);
   const canonicalUrl = `${origin}${canonicalPath}`;
-  const title = `${article.brandName}: ${article.metaTitle} | Voice Flow 360`;
-  const description = article.metaDescription;
+  const title = formatBrandStudyTitle(article.brandName, article.metaTitle);
+  const description = clampSeoDescription(article.metaDescription);
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -1000,8 +1061,8 @@ function renderBrandDetailSeo(origin: string, brand: BrandMeta): PageSeoResult {
  */
 function renderAboutPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/about`;
-  const title = 'About Voice Flow 360 - Consumer Market Research & Brand Intelligence';
-  const description = 'Learn how Voice Flow 360 connects everyday consumers with global brands for transparent consumer compensation and verified market research.';
+  const title = 'About Voice Flow 360 – Brand Intelligence & Surveys';
+  const description = 'Learn how Voice Flow 360 connects everyday consumers with global brands for transparent compensation and verified market research.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-8">
@@ -1069,8 +1130,8 @@ function renderAboutPageSeo(origin: string): PageSeoResult {
  */
 function renderForBrandsPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/for-brands`;
-  const title = 'Market Research for Brands & Enterprises - Voice Flow 360';
-  const description = 'Launch customized market research studies, conversational audio & text surveys, and consumer sentiment research with verified global respondents.';
+  const title = 'Market Research for Brands | Voice Flow 360';
+  const description = 'Launch customized market research studies, conversational surveys, and consumer sentiment benchmarks with verified respondents.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-8">
@@ -1121,7 +1182,7 @@ function renderForBrandsPageSeo(origin: string): PageSeoResult {
  */
 function renderHowToEarnPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/how-to-earn`;
-  const title = 'Panelist Compensation & Research Honorarium Guide | Voice Flow 360';
+  const title = 'Panelist Rewards & Honorarium Guide | Voice Flow 360';
   const description = 'Understand how Voice Flow 360 compensates verified consumer panelists with research honorariums and credits for completed market studies, brand surveys, and focus questionnaires.';
 
   const htmlContent = `
@@ -1174,7 +1235,7 @@ function renderHowToEarnPageSeo(origin: string): PageSeoResult {
  */
 function render360EarningPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/360-earning`;
-  const title = 'How Brand Research Studies Work & Participant Rewards | Voice Flow 360';
+  const title = 'How Brand Research Studies Work | Voice Flow 360';
   const description = 'Learn how everyday consumers participate in enterprise brand research studies and earn rewards. Understand our 70% community compensation model and fair-value research economics.';
 
   const htmlContent = `
@@ -1238,7 +1299,7 @@ function renderEarningsDisclaimerSeo(origin: string): PageSeoResult {
  */
 function renderFaqPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/faq`;
-  const title = 'Frequently Asked Questions & Help Center - Voice Flow 360';
+  const title = 'Frequently Asked Questions | Voice Flow 360';
   const description = 'Find instant answers regarding survey payouts, coin conversions, account verification, and quality audit policies on Voice Flow 360.';
 
   const faqs = [
@@ -1310,7 +1371,7 @@ function renderFaqPageSeo(origin: string): PageSeoResult {
  */
 function renderPrivacyPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/privacy`;
-  const title = 'Privacy Policy & Google AdSense Disclosures - Voice Flow 360';
+  const title = 'Privacy Policy & AdSense Disclosures | Voice Flow 360';
   const description = 'Our commitment to protecting your personal data, survey anonymity, and cookie preferences in compliance with GDPR, CCPA, and Google AdSense partner policies.';
 
   const htmlContent = `
@@ -1397,7 +1458,7 @@ function renderPrivacyPageSeo(origin: string): PageSeoResult {
 function renderTermsPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/terms`;
   const title = 'Terms of Service & Earning Regulations - Voice Flow 360';
-  const description = 'Official terms and conditions governing account eligibility, reward redemption, and anti-fraud safeguards.';
+  const description = 'Review the official terms of service, reward redemption guidelines, anti-fraud standards, and user rights for Voice Flow 360.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
@@ -1463,8 +1524,8 @@ function renderTermsPageSeo(origin: string): PageSeoResult {
  */
 function renderContactPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/contact`;
-  const title = 'Contact Us - Member Support & Brand Partnerships - Voice Flow 360';
-  const description = 'Reach our dedicated member support team, report issues, or discuss enterprise survey partnerships.';
+  const title = 'Contact Voice Flow 360 – Support & Partnerships';
+  const description = 'Reach Voice Flow 360 member support for survey reward inquiries, account help, or enterprise brand research partnerships within 24 hours.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-4xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-6">
@@ -1512,7 +1573,7 @@ function renderContactPageSeo(origin: string): PageSeoResult {
  */
 function renderRewardsAndWithdrawalsSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/rewards-and-withdrawals`;
-  const title = 'Rewards & Withdrawals Policy - Transparent Consumer Compensation | Voice Flow 360';
+  const title = 'Rewards & Withdrawals Policy | Voice Flow 360';
   const description = 'Comprehensive guide to Voice Flow 360 participant compensation: coin-to-currency conversion rates, acceptance criteria, withdrawal thresholds, payment methods, and dispute procedures.';
 
   const htmlContent = `
@@ -1786,7 +1847,7 @@ function renderSitemapDirectorySeo(origin: string): PageSeoResult {
  */
 function renderBrandDirectorySeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/brand-directory`;
-  const title = '100+ Cataloged Brands Directory - Market Research Insights | Voice Flow 360';
+  const title = '100+ Cataloged Brands Directory | Voice Flow 360';
   const description = 'Search through 100+ global brands cataloged on Voice Flow 360 for independent consumer feedback and survey evaluations.';
 
   const htmlContent = `
@@ -1824,7 +1885,7 @@ function renderBrandDirectorySeo(origin: string): PageSeoResult {
  */
 function renderBrandInsightsIndexSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/brand-insights`;
-  const title = 'Brand Insights & Editorial Market Intelligence | Voice Flow 360';
+  const title = 'Brand Insights & Market Intelligence | Voice Flow 360';
   const description = 'Explore independent editorial analyses, product evaluations, and consumer market benchmarks across 30+ global technology, gaming, and consumer brands.';
   const publishedBrandStudies =
     getPublishedBrandArticles().length > 0
@@ -1886,7 +1947,7 @@ function renderBrandInsightsIndexSeo(origin: string): PageSeoResult {
  */
 function renderNewsPageSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/news`;
-  const title = 'News, Platform Updates & Operational Policies | Voice Flow 360';
+  const title = 'News, Updates & Platform Policies | Voice Flow 360';
   const description = 'Official bulletins covering Voice Flow 360 platform features, rewards policy standards, quality review procedures, and editorial research publications.';
 
   const htmlContent = `
@@ -2026,8 +2087,8 @@ function renderStartEarningSeo(origin: string): PageSeoResult {
  */
 function renderPublicProductReviewsSeo(origin: string): PageSeoResult {
   const canonicalUrl = `${origin}/product-reviews`;
-  const title = 'Public Product Reviews - 100+ Newly Launched Devices | Voice Flow 360';
-  const description = 'Browse verified consumer reviews, pricing in USD, top features, purchase intent, and owner satisfaction across 100+ newly launched tech products and gadgets.';
+  const title = 'Public Product Reviews & Pricing | Voice Flow 360';
+  const description = 'Browse verified consumer reviews, USD launch pricing, key features, and owner satisfaction across 100+ newly launched tech products.';
 
   const htmlContent = `
     <div class="ssr-page-wrapper max-w-5xl mx-auto px-4 py-8 text-slate-800 font-sans space-y-8">
@@ -2086,8 +2147,8 @@ function renderPublicProductReviewsSeo(origin: string): PageSeoResult {
  */
 function renderHomepageSeo(origin: string, requestPath: string = '/'): PageSeoResult {
   const canonicalUrl = requestPath === '/' ? `${origin}/` : `${origin}/brand-case-studies`;
-  const title = 'Voice Flow 360 - Independent Consumer Research & Brand Case Studies';
-  const description = 'Independent editorial brand case studies, product evaluations, research methodology guides, and conversational consumer feedback on Voice Flow 360.';
+  const title = 'Voice Flow 360 – Consumer Research & Brand Studies';
+  const description = 'Explore source-backed brand research studies, independent product analyses, and structured consumer surveys on Voice Flow 360.';
   const homepageFeaturedStudies =
     getPublishedBrandArticles().length > 0
       ? getPublishedBrandArticles().slice(0, 6)
@@ -2215,11 +2276,18 @@ function renderHomepageSeo(origin: string, requestPath: string = '/'): PageSeoRe
  */
 export function injectSeoAndContent(htmlTemplate: string, requestPath: string): string {
   const seo = getPageSeoAndContent(requestPath);
+  const clampedTitle = clampSeoTitle(seo.title, 64);
+  const clampedDesc = clampSeoDescription(seo.description, 158);
+  const defaultOrigin = 'https://voiceflow360.com';
+  const shareImage =
+    seo.ogImage && /^https?:\/\//i.test(seo.ogImage)
+      ? seo.ogImage
+      : `${defaultOrigin}/og-image.png`;
 
   let result = htmlTemplate;
 
   // 1. Update or replace <title>
-  const titleTag = `<title>${escapeHtml(seo.title)}</title>`;
+  const titleTag = `<title>${escapeHtml(clampedTitle)}</title>`;
   if (/<title[^>]*>.*?<\/title>/is.test(result)) {
     result = result.replace(/<title[^>]*>.*?<\/title>/is, titleTag);
   } else {
@@ -2235,7 +2303,7 @@ export function injectSeoAndContent(htmlTemplate: string, requestPath: string): 
   }
 
   // 3. Update or replace <meta name="description">
-  const descTag = `<meta name="description" content="${escapeHtml(seo.description)}" />`;
+  const descTag = `<meta name="description" content="${escapeHtml(clampedDesc)}" />`;
   if (/<meta[^>]*name=["']description["'][^>]*>/i.test(result)) {
     result = result.replace(/<meta[^>]*name=["']description["'][^>]*>/i, descTag);
   } else {
@@ -2258,15 +2326,15 @@ export function injectSeoAndContent(htmlTemplate: string, requestPath: string): 
     }
   }
 
-  // 5. Update Open Graph Tags (og:title, og:description, og:url, og:type)
-  const ogTitleTag = `<meta property="og:title" content="${escapeHtml(seo.title)}" />`;
+  // 5. Update Open Graph Tags (og:title, og:description, og:url, og:type, og:image)
+  const ogTitleTag = `<meta property="og:title" content="${escapeHtml(clampedTitle)}" />`;
   if (/<meta[^>]*property=["']og:title["'][^>]*>/i.test(result)) {
     result = result.replace(/<meta[^>]*property=["']og:title["'][^>]*>/i, ogTitleTag);
   } else {
     result = result.replace('</head>', `  ${ogTitleTag}\n</head>`);
   }
 
-  const ogDescTag = `<meta property="og:description" content="${escapeHtml(seo.description)}" />`;
+  const ogDescTag = `<meta property="og:description" content="${escapeHtml(clampedDesc)}" />`;
   if (/<meta[^>]*property=["']og:description["'][^>]*>/i.test(result)) {
     result = result.replace(/<meta[^>]*property=["']og:description["'][^>]*>/i, ogDescTag);
   } else {
@@ -2280,24 +2348,45 @@ export function injectSeoAndContent(htmlTemplate: string, requestPath: string): 
     result = result.replace('</head>', `  ${ogUrlTag}\n</head>`);
   }
 
+  const ogImageTag = `<meta property="og:image" content="${escapeHtml(shareImage)}" />`;
+  if (/<meta[^>]*property=["']og:image["'][^>]*>/i.test(result)) {
+    result = result.replace(/<meta[^>]*property=["']og:image["'][^>]*>/i, ogImageTag);
+  } else {
+    result = result.replace('</head>', `  ${ogImageTag}\n</head>`);
+  }
+
   const ogTypeTag = `<meta property="og:type" content="${seo.ogType}" />`;
   if (/<meta[^>]*property=["']og:type["'][^>]*>/i.test(result)) {
     result = result.replace(/<meta[^>]*property=["']og:type["'][^>]*>/i, ogTypeTag);
   }
 
-  // 6. Update Twitter Card Tags
-  const twitterTitleTag = `<meta name="twitter:title" content="${escapeHtml(seo.title)}" />`;
+  // 6. Update Twitter Card Tags (twitter:title, twitter:description, twitter:url, twitter:image)
+  const twitterUrlTag = `<meta name="twitter:url" content="${seo.canonicalUrl}" />`;
+  if (/<meta[^>]*name=["']twitter:url["'][^>]*>/i.test(result)) {
+    result = result.replace(/<meta[^>]*name=["']twitter:url["'][^>]*>/i, twitterUrlTag);
+  } else {
+    result = result.replace('</head>', `  ${twitterUrlTag}\n</head>`);
+  }
+
+  const twitterTitleTag = `<meta name="twitter:title" content="${escapeHtml(clampedTitle)}" />`;
   if (/<meta[^>]*name=["']twitter:title["'][^>]*>/i.test(result)) {
     result = result.replace(/<meta[^>]*name=["']twitter:title["'][^>]*>/i, twitterTitleTag);
   } else {
     result = result.replace('</head>', `  ${twitterTitleTag}\n</head>`);
   }
 
-  const twitterDescTag = `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`;
+  const twitterDescTag = `<meta name="twitter:description" content="${escapeHtml(clampedDesc)}" />`;
   if (/<meta[^>]*name=["']twitter:description["'][^>]*>/i.test(result)) {
     result = result.replace(/<meta[^>]*name=["']twitter:description["'][^>]*>/i, twitterDescTag);
   } else {
     result = result.replace('</head>', `  ${twitterDescTag}\n</head>`);
+  }
+
+  const twitterImageTag = `<meta name="twitter:image" content="${escapeHtml(shareImage)}" />`;
+  if (/<meta[^>]*name=["']twitter:image["'][^>]*>/i.test(result)) {
+    result = result.replace(/<meta[^>]*name=["']twitter:image["'][^>]*>/i, twitterImageTag);
+  } else {
+    result = result.replace('</head>', `  ${twitterImageTag}\n</head>`);
   }
 
   // 7. Inject Structured Data (JSON-LD) if available

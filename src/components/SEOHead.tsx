@@ -18,6 +18,54 @@ export interface SEOHeadProps {
  * also ensures DOM meta tags and canonical links are immediately synced for
  * external crawlers, social share bots, and browser history.
  */
+function clampSeoTitle(raw: string, maxLen = 64): string {
+  const clean = (raw || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return 'Voice Flow 360 – Consumer Research & Brand Studies';
+  if (clean.length <= maxLen && /voice flow 360/i.test(clean)) return clean;
+
+  const brandSuffix = ' | Voice Flow 360';
+  const stripped = clean
+    .replace(/\s*\|\s*Voice Flow 360 Research Methodology$/i, '')
+    .replace(/\s*[|\-–]\s*Voice Flow 360$/i, '')
+    .trim();
+
+  if (stripped.length + brandSuffix.length <= maxLen) {
+    return `${stripped}${brandSuffix}`;
+  }
+  if (stripped.length <= maxLen) {
+    return stripped;
+  }
+
+  const yearMatch = stripped.match(/(\s*\(20\d{2}\))$/);
+  const yearSuffix = yearMatch ? yearMatch[1] : '';
+  const core = yearSuffix ? stripped.slice(0, -yearSuffix.length).trim() : stripped;
+
+  const sepIdx = core.search(/[:–|]/);
+  if (sepIdx >= 24) {
+    const left = core.slice(0, sepIdx).trim();
+    if (left.length + yearSuffix.length + brandSuffix.length <= maxLen) {
+      return `${left}${yearSuffix}${brandSuffix}`;
+    }
+    if (left.length + yearSuffix.length <= maxLen) {
+      return `${left}${yearSuffix}`;
+    }
+  }
+
+  const budget = maxLen - yearSuffix.length - 1;
+  const sliced = core.slice(0, budget);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = (lastSpace > 24 ? sliced.slice(0, lastSpace) : sliced).replace(/[,:;–\-&\s]+$/, '');
+  return `${trimmed}…${yearSuffix}`;
+}
+
+function clampSeoDescription(raw: string, maxLen = 158): string {
+  const clean = (raw || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return (lastSpace > 90 ? sliced.slice(0, lastSpace) : sliced).replace(/[.,;:\s]+$/, '') + '…';
+}
+
 export const SEOHead: React.FC<SEOHeadProps> = ({
   title,
   description,
@@ -30,7 +78,8 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 }) => {
   // Format formatted brand title
   const siteName = 'Voice Flow 360';
-  const fullTitle = title.includes('Voice Flow 360') ? title : `${title} | Voice Flow 360`;
+  const fullTitle = clampSeoTitle(title);
+  const cleanDescription = clampSeoDescription(description);
 
   // Compute canonical URL
   const origin =
@@ -42,7 +91,12 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   const cleanPath = canonicalPath ? (canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`) : '';
   const canonicalUrl = `${origin}${cleanPath}`;
   const defaultImage = `${origin}/og-image.png`;
-  const shareImage = ogImage || defaultImage;
+  const shareImage =
+    ogImage && /^https?:\/\//i.test(ogImage)
+      ? ogImage
+      : ogImage && ogImage.startsWith('/')
+      ? `${origin}${ogImage}`
+      : defaultImage;
 
   const defaultKeywords = [
     'market research',
@@ -87,7 +141,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     };
 
     // 2. Standard Meta Tags
-    upsertMeta('name', 'description', description);
+    upsertMeta('name', 'description', cleanDescription);
     upsertMeta('name', 'keywords', combinedKeywords);
     upsertMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
 
@@ -96,7 +150,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
     // 4. Open Graph Tags
     upsertMeta('property', 'og:title', fullTitle);
-    upsertMeta('property', 'og:description', description);
+    upsertMeta('property', 'og:description', cleanDescription);
     upsertMeta('property', 'og:type', ogType);
     upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:site_name', siteName);
@@ -106,7 +160,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     // 5. Twitter Card Tags
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', fullTitle);
-    upsertMeta('name', 'twitter:description', description);
+    upsertMeta('name', 'twitter:description', cleanDescription);
     upsertMeta('name', 'twitter:image', shareImage);
     upsertMeta('name', 'twitter:url', canonicalUrl);
 
@@ -124,21 +178,21 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     } else if (scriptTag) {
       scriptTag.remove();
     }
-  }, [fullTitle, description, combinedKeywords, canonicalUrl, shareImage, ogType, noIndex, structuredData, siteName]);
+  }, [fullTitle, cleanDescription, combinedKeywords, canonicalUrl, shareImage, ogType, noIndex, structuredData, siteName]);
 
   return (
     <>
       <title>{fullTitle}</title>
-      <meta name="description" content={description} />
+      <meta name="description" content={cleanDescription} />
       <meta name="keywords" content={combinedKeywords} />
       <link rel="canonical" href={canonicalUrl} />
       <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
+      <meta property="og:description" content={cleanDescription} />
       <meta property="og:type" content={ogType} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:image" content={shareImage} />
       <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
+      <meta name="twitter:description" content={cleanDescription} />
       <meta name="twitter:image" content={shareImage} />
       {structuredData && (
         <script

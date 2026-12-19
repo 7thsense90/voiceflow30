@@ -202,8 +202,8 @@ export const ContactUs: React.FC = () => {
 
   return (
     <PageWrapper
-      title="Contact Us"
-      description="Need support with your Voice Flow 360 survey rewards or brand partnership? Contact our customer and platform team."
+      title="Contact Voice Flow 360 – Support & Partnerships"
+      description="Reach Voice Flow 360 member support for survey reward inquiries, account help, or enterprise brand research partnerships within 24 hours."
       canonicalPath="/contact"
     >
       <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8">

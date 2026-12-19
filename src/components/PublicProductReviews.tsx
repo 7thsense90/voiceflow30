@@ -9,6 +9,7 @@ import {
   calculateProductMetrics,
   ProductCalculatedMetrics,
 } from '../data/productReviewsData';
+import { SEOHead } from './SEOHead';
 import {
   Star,
   Search,
@@ -232,8 +233,37 @@ export const PublicProductReviews: React.FC = () => {
     return reviews.filter((r) => r.productId === activeProduct.id && r.status === 'approved');
   }, [activeProduct, reviews]);
 
+  const seoStructuredData = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Public Product Reviews & Pricing Directory',
+      url: 'https://voiceflow360.com/product-reviews',
+      description:
+        'Browse verified consumer reviews, USD launch pricing, key features, and owner satisfaction across 100+ newly launched tech products.',
+      publisher: {
+        '@type': 'Organization',
+        name: 'Voice Flow 360',
+        url: 'https://voiceflow360.com',
+      },
+    }),
+    []
+  );
+
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#141413] pb-16">
+      <SEOHead
+        title="Public Product Reviews & Pricing"
+        description="Browse verified consumer reviews, USD launch pricing, key features, and owner satisfaction across 100+ newly launched tech products."
+        canonicalPath="/product-reviews"
+        keywords={[
+          'public product reviews',
+          'tech launch MSRP',
+          'owner satisfaction',
+          'consumer hardware ratings',
+        ]}
+        structuredData={seoStructuredData}
+      />
       {/* Archival Header */}
       <header className="bg-[#F8F7F4] border-b border-stone-200 pt-8 sm:pt-12 pb-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-6">

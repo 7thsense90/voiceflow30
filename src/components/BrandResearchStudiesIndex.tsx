@@ -5,6 +5,7 @@ import { ResearchArticle } from '../types';
 import { getEditorialCoverSpec } from '../utils/editorialMedia';
 import { AdSenseAd } from './AdSenseAd';
 import { Pagination } from './Pagination';
+import { SEOHead } from './SEOHead';
 import {
   BookOpen,
   Search,
@@ -123,8 +124,44 @@ export const BrandResearchStudiesIndex: React.FC = () => {
     return filteredArticles.slice(start, start + pageSize);
   }, [filteredArticles, currentPage, pageSize]);
 
+  const seoStructuredData = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Brand Research Studies & Consumer Intelligence',
+      url: 'https://voiceflow360.com/brand-research-studies',
+      description:
+        'Independent editorial analysis of consumer products, brand strategies, and market trends with full public citations and scope notes.',
+      publisher: {
+        '@type': 'Organization',
+        name: 'Voice Flow 360',
+        url: 'https://voiceflow360.com',
+      },
+      hasPart: publishedArticles.map((article) => ({
+        '@type': 'Article',
+        headline: article.title,
+        url: `https://voiceflow360.com/brand-research-studies/${article.slug}`,
+        about: article.brand_name,
+        datePublished: article.published_at || article.created_at,
+      })),
+    }),
+    [publishedArticles]
+  );
+
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#141413] pb-16">
+      <SEOHead
+        title="Brand Research Studies & Intelligence"
+        description="Independent editorial analysis of consumer products, brand strategies, and market trends with full public citations and scope notes."
+        canonicalPath="/brand-research-studies"
+        keywords={[
+          'brand research studies',
+          'product intelligence',
+          'market evaluations',
+          'consumer tech analysis',
+        ]}
+        structuredData={seoStructuredData}
+      />
       {/* Archival Research Header */}
       <header className="bg-[#F8F7F4] border-b border-stone-200 pt-8 sm:pt-12 pb-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
