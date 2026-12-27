@@ -75,12 +75,6 @@
           console.debug('Cache cleanup error:', err);
         });
       }
-
-      // Purge any lingering scripts matching nap5k.com, pl31235133 social bar, or zone 11737977/11737966
-      try {
-        var purgeSelectors = 'script[src*="nap5k.com"], script[src*="pl31235133"], script[src*="3c54f34a0d6bae61bb4146aad95fda67"], script[data-zone="11737977"], script[data-zone="11737966"], script#adsterra-survey-social-bar-script';
-        document.querySelectorAll(purgeSelectors).forEach(function(el) { el.remove(); });
-      } catch (_) {}
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -88,8 +82,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>Voice Flow 360 – Consumer Research &amp; Brand Studies</title>
-    <meta name="description" content="Explore independent brand research studies, verified product benchmarks, and paid consumer feedback surveys on Voice Flow 360." />
-    <meta name="keywords" content="market research, consumer sentiment, brand feedback, user research studies, voice flow 360, consumer opinions, research rewards, product surveys" />
+    <meta name="description" content="Editorial brand and product analysis based on public sources, plus a consumer survey panel, on Voice Flow 360." />
+    <meta name="keywords" content="brand analysis, product analysis, market research, consumer surveys, voice flow 360" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://voiceflow360.com/" />
 
@@ -121,7 +115,7 @@
 
     <!-- Open Graph / Social Media Sharing -->
     <meta property="og:title" content="Voice Flow 360 – Consumer Research &amp; Brand Studies" />
-    <meta property="og:description" content="Explore independent brand research studies, verified product benchmarks, and paid consumer feedback surveys on Voice Flow 360." />
+    <meta property="og:description" content="Editorial brand and product analysis based on public sources, plus a consumer survey panel, on Voice Flow 360." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://voiceflow360.com/" />
     <meta property="og:image" content="https://voiceflow360.com/og-image.png" />
@@ -132,7 +126,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://voiceflow360.com/" />
     <meta name="twitter:title" content="Voice Flow 360 – Consumer Research &amp; Brand Studies" />
-    <meta name="twitter:description" content="Explore independent brand research studies, verified product benchmarks, and paid consumer feedback surveys on Voice Flow 360." />
+    <meta name="twitter:description" content="Editorial brand and product analysis based on public sources, plus a consumer survey panel, on Voice Flow 360." />
     <meta name="twitter:image" content="https://voiceflow360.com/og-image.png" />
 
     <!-- Schema.org Structured Data -->

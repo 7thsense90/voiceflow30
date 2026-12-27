@@ -15,7 +15,7 @@ import {
   sendSingleCustomerEmail,
 } from "./server/emailService";
 import { injectSeoAndContent, getPageSeoAndContent } from "./server/seoRenderer";
-import { BRAND_STUDY_PATHS } from "./src/data/brandArticles";
+import { FEATURED_BRAND_ARTICLES, getBrandStudyPath, getBrandStudyRedirect, isBrandArticleIndexed } from "./src/data/brandArticles";
 import { INITIAL_RESEARCH_ARTICLES } from "./src/data/initialResearchArticles";
 import { RESEARCH_METHODOLOGY_ARTICLES } from "./src/data/researchMethodologyArticles";
 
@@ -379,6 +379,15 @@ async function startServer() {
   app.use(cors());
   app.use(express.json());
 
+  // Permanent redirects from the old "-user-research-study" brand URLs to the
+  // current "-brand-analysis" URLs, so existing links and indexed pages carry over.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const target = getBrandStudyRedirect(req.path);
+    if (target) return res.redirect(301, target);
+    return next();
+  });
+
   // Capture user device IP endpoint
   app.get("/api/client-ip", (req, res) => {
     // Check multiple headers common in reverse proxies, Cloudflare, Cloud Run, and nginx
@@ -423,25 +432,6 @@ async function startServer() {
       remote: remoteIp,
       timestamp: new Date().toISOString(),
     });
-  });
-
-  // Source Code Download Endpoint (Full Repository Zip for GitHub / Vercel / External Hosting)
-  app.get(["/api/download-source", "/download-source.zip", "/voiceflow360-source.zip"], (_req, res) => {
-    const candidatePaths = [
-      path.join(process.cwd(), 'voiceflow360-source.zip'),
-      path.join(process.cwd(), 'public', 'voiceflow360-source.zip'),
-      path.join(process.cwd(), 'dist', 'voiceflow360-source.zip'),
-    ];
-
-    for (const zipPath of candidatePaths) {
-      if (fs.existsSync(zipPath)) {
-        res.setHeader('Content-Type', 'application/zip');
-        res.setHeader('Content-Disposition', 'attachment; filename="voiceflow360-source.zip"');
-        return res.sendFile(zipPath);
-      }
-    }
-
-    return res.status(404).json({ error: 'Source archive not found. Please run packaging.' });
   });
 
   // Google AdSense Authorized Digital Sellers (ads.txt)
@@ -523,21 +513,17 @@ Sitemap: https://voiceflow360.com/sitemap.xml
     const staticRoutes = [
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/about', priority: '0.9', changefreq: 'weekly' },
-      { path: '/360-earning', priority: '0.85', changefreq: 'weekly' },
       { path: '/how-to-earn', priority: '0.85', changefreq: 'weekly' },
       { path: '/for-brands', priority: '0.9', changefreq: 'weekly' },
       { path: '/brand-insights', priority: '0.9', changefreq: 'daily' },
       { path: '/brand-research-studies', priority: '0.9', changefreq: 'daily' },
       { path: '/research-methodology', priority: '0.85', changefreq: 'weekly' },
-      { path: '/product-reviews', priority: '0.85', changefreq: 'weekly' },
-      { path: '/news', priority: '0.8', changefreq: 'weekly' },
       { path: '/rewards-and-withdrawals', priority: '0.8', changefreq: 'weekly' },
       { path: '/earnings-disclaimer', priority: '0.7', changefreq: 'monthly' },
       { path: '/faq', priority: '0.8', changefreq: 'weekly' },
       { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
       { path: '/terms', priority: '0.5', changefreq: 'monthly' },
       { path: '/contact', priority: '0.6', changefreq: 'monthly' },
-      { path: '/sitemap-directory', priority: '0.7', changefreq: 'weekly' },
     ];
 
     const researchStudyPaths = INITIAL_RESEARCH_ARTICLES
@@ -548,7 +534,9 @@ Sitemap: https://voiceflow360.com/sitemap.xml
       (m) => `/research-methodology/${m.slug}`
     );
 
-    const brandStudyPaths = Array.from(new Set(Object.values(BRAND_STUDY_PATHS)));
+    const brandStudyPaths = FEATURED_BRAND_ARTICLES
+      .filter((a) => isBrandArticleIndexed(a.brandId))
+      .map((a) => getBrandStudyPath(a));
 
     const today = new Date().toISOString().split('T')[0];
 
@@ -914,7 +902,7 @@ Return strictly valid JSON according to schema.`;
     });
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath, { index: false }));
+    app.use(express.static(distPath, { index: false, redirect: false }));
     app.get('*all', async (req, res, next) => {
       const url = req.originalUrl;
       if (url.startsWith('/api/') || (req.path.includes('.') && !req.path.endsWith('.html'))) {

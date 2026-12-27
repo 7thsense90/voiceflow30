@@ -16,7 +16,7 @@ import path from 'path';
 import { injectSeoAndContent } from '../server/seoRenderer';
 import { APP_ROUTES } from '../src/utils/routes';
 import { RAW_100_BRANDS } from '../src/data/brandsData';
-import { FEATURED_BRAND_ARTICLES, getBrandStudyPath, slugifyBrandName } from '../src/data/brandArticles';
+import { FEATURED_BRAND_ARTICLES, getBrandStudyPath } from '../src/data/brandArticles';
 import { INITIAL_RESEARCH_ARTICLES } from '../src/data/initialResearchArticles';
 
 async function runPrerender() {
@@ -87,19 +87,9 @@ async function runPrerender() {
     routeSet.add(p);
   }
 
-  // All 30+ Featured Brand Research Studies
+  // Brand analysis pages: one canonical URL each. Older URL variants are
+  // handled by 301 redirects and are not pre-rendered as separate pages.
   for (const article of FEATURED_BRAND_ARTICLES) {
-    // 1. Canonical /brand-insights/:slug path
-    routeSet.add(`/brand-insights/${article.slug}`);
-    // 2. Alternate /brands/:slug/user-research-study path
-    routeSet.add(`/brands/${article.slug}/user-research-study`);
-    // 3. Alternate slug if ends with -user-research-study
-    if (article.slug.endsWith('-user-research-study')) {
-      const baseSlug = article.slug.replace('-user-research-study', '');
-      routeSet.add(`/brand-insights/${baseSlug}`);
-      routeSet.add(`/brands/${baseSlug}/user-research-study`);
-    }
-    // 4. Also add getBrandStudyPath
     routeSet.add(getBrandStudyPath(article));
   }
 
@@ -107,21 +97,10 @@ async function runPrerender() {
   for (const ra of INITIAL_RESEARCH_ARTICLES) {
     routeSet.add(`/brand-research-studies/${ra.slug}`);
   }
-  routeSet.add('/brand-research-studies/apple-watch-series-12-2026');
-  routeSet.add('/brand-research-studies/apple-watch-series-12');
-  routeSet.add('/brand-research-studies/sony-wf-1000xm6-2026');
-  routeSet.add('/brand-research-studies/sony-wf-1000xm6');
-  routeSet.add('/brand-research-studies/sony-wh1000xm6');
-  routeSet.add('/brand-research-studies/sony-wh-1000xm6');
 
-  // All 100+ Brands Directory detail pages
+  // Brand directory profiles (served noindex): one URL per brand.
   for (const brand of RAW_100_BRANDS) {
     routeSet.add(`/brands/${brand.id}`);
-    routeSet.add(`/brand-insights/${slugifyBrandName(brand.name)}-user-research-study`);
-    routeSet.add(`/brands/${slugifyBrandName(brand.name)}/user-research-study`);
-    if (brand.id.startsWith('br_')) {
-      routeSet.add(`/brands/${brand.id.replace('br_', '')}`);
-    }
   }
 
   const allRoutes = Array.from(routeSet);

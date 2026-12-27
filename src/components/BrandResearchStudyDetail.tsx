@@ -650,7 +650,7 @@ export const BrandResearchStudyDetail: React.FC<BrandResearchStudyDetailProps> =
                     Auditor / Reviewer
                   </span>
                   <p className="text-[#141413] font-medium">
-                    {article.reviewer_name || 'Voice Flow 360 Research Standards Desk'}
+                    {article.reviewer_name || 'Voice Flow 360 Editorial Team'}
                   </p>
                 </div>
                 <div className="sm:text-right">
@@ -679,10 +679,10 @@ export const BrandResearchStudyDetail: React.FC<BrandResearchStudyDetailProps> =
                   Author &amp; Reviewer
                 </span>
                 <p className="text-stone-700 leading-relaxed">
-                  <strong className="text-[#141413]">Author:</strong> Voice Flow 360 Industry Intelligence Desk
+                  <strong className="text-[#141413]">Author:</strong> Voice Flow 360 Editorial Team
                   <br />
                   <strong className="text-[#141413]">Reviewer:</strong>{' '}
-                  {article.reviewer_name || 'Voice Flow 360 Research Standards Desk'}
+                  {article.reviewer_name || 'Voice Flow 360 Editorial Team'}
                 </p>
               </div>
 

@@ -159,7 +159,7 @@ export const riotGamesArticle: BrandSEOArticle = {
 
 In modern digital culture, few entertainment entities command the ferocious community loyalty, competitive fervor, and global transmedia acclaim possessed by **Riot Games**. Founded in 2006 by Brandon Beck and Marc Merrill, Riot defied traditional publishing conventions by focusing on a single, endlessly supported core title: *League of Legends*. Twenty years later, with the explosive arrival of *Valorant*, the phenomenon of *Teamfight Tactics*, and the Emmy-winning masterpiece *Arcane*, Riot has evolved into the defining esports and storytelling superpower of the 21st century.
 
-Drawing from secondary desk research, public esports telemetry, and community feedback compiled by the Voice Flow 360 Industry Intelligence Desk, this strategic report evaluates Riot Games’ consumer perception, demographic trends, satisfaction scores, and forward-looking business initiatives.
+Drawing from secondary desk research, public esports telemetry, and community feedback compiled by the Voice Flow 360 Editorial Team, this strategic report evaluates Riot Games’ consumer perception, demographic trends, satisfaction scores, and forward-looking business initiatives.
 
 ---
 

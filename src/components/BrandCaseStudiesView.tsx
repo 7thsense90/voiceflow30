@@ -356,7 +356,7 @@ export const BrandCaseStudiesView: React.FC = () => {
     <div className="min-h-screen bg-[#F8F7F4] text-[#141413] pb-16">
       <SEOHead
         title="Brand Case Studies & Market Intelligence | Voice Flow 360"
-        description="Comprehensive consumer sentiment analyses, benchmark evaluations, and empirical case studies across leading global brands. Participate in studies and earn rewards."
+        description="Editorial brand analysis across leading gaming, hardware and software brands, based on public sources. Participate in studies and earn rewards."
         canonicalPath={
           typeof window !== 'undefined' && window.location.pathname === '/brand-case-studies'
             ? '/brand-case-studies'
@@ -379,7 +379,7 @@ export const BrandCaseStudiesView: React.FC = () => {
               </h1>
 
               <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl">
-                Participate in structured brand research studies and earn verified participant rewards, or explore independent consumer sentiment monographs across leading hardware, technology, and retail brands.
+                Participate in structured brand research studies and earn verified participant rewards, or explore editorial brand analysis across leading hardware, technology, and retail brands.
               </p>
             </div>
 

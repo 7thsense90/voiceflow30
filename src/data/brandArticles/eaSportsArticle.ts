@@ -159,7 +159,7 @@ export const eaSportsArticle: BrandSEOArticle = {
 
 "It's in the game." For four decades, that iconic four-word audio trademark has signaled the start of millions of hours of virtual athletic glory. Today, **EA Sports** represents an untouchable commercial juggernaut. Responsible for the world’s most lucrative sports simulations—including the newly minted **EA Sports FC**, the unstoppable **Madden NFL** franchise, and the triumphant return of **College Football**—EA Sports has turned athletic fandom into an evergreen, billion-dollar interactive economy.
 
-Synthesizing data from secondary desk research, EA financial reports, and public player discussions compiled by the Voice Flow 360 Industry Intelligence Desk, this editorial analysis examines player satisfaction, demographic realities, community sentiment regarding Ultimate Team microtransactions, and the future evolution of sports video games.
+Synthesizing data from secondary desk research, EA financial reports, and public player discussions compiled by the Voice Flow 360 Editorial Team, this editorial analysis examines player satisfaction, demographic realities, community sentiment regarding Ultimate Team microtransactions, and the future evolution of sports video games.
 
 ---
 
