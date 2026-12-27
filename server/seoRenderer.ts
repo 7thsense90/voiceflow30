@@ -21,7 +21,7 @@ import {
 } from '../src/data/brandArticles';
 import { RAW_100_BRANDS, BrandMeta } from '../src/data/brandsData';
 import { LAUNCHED_PRODUCTS } from '../src/data/productReviewsData';
-import { INITIAL_RESEARCH_ARTICLES } from '../src/data/initialResearchArticles';
+import { INITIAL_RESEARCH_ARTICLES, isConnectorArticle, hasThirdPartyBrand } from '../src/data/initialResearchArticles';
 import {
   RESEARCH_METHODOLOGY_ARTICLES,
   EducationalArticle,
@@ -142,7 +142,9 @@ export function getPageSeoAndContent(requestPath: string): PageSeoResult {
       return renderBrandDetailSeo(origin, knownBrand);
     }
     const ra = INITIAL_RESEARCH_ARTICLES.find(
-      (a) => a.slug.toLowerCase() === targetArticleSlug.toLowerCase() || a.id.toLowerCase() === targetArticleSlug.toLowerCase()
+      (a) =>
+        a.status === 'published' &&
+        (a.slug.toLowerCase() === targetArticleSlug.toLowerCase() || a.id.toLowerCase() === targetArticleSlug.toLowerCase())
     );
     if (ra) {
       return renderBrandResearchStudyArticleSeo(origin, ra);
@@ -155,8 +157,9 @@ export function getPageSeoAndContent(requestPath: string): PageSeoResult {
   const researchStudyMatch = cleanPath.match(/^\/brand-research-studies\/([a-zA-Z0-9_-]+)$/);
   if (researchStudyMatch && researchStudyMatch[1] !== 'brand-research-studies') {
     const slug = researchStudyMatch[1].toLowerCase().replace(/_/g, '-');
+    // Drafts saved through the publishing connector are never rendered publicly.
     let article = INITIAL_RESEARCH_ARTICLES.find(
-      (a) => a.slug.toLowerCase() === slug || a.id.toLowerCase() === slug
+      (a) => a.status === 'published' && (a.slug.toLowerCase() === slug || a.id.toLowerCase() === slug)
     );
     if (!article && (slug === 'apple-watch-series-12' || slug === 'apple-watch-series-12-2026')) {
       article = INITIAL_RESEARCH_ARTICLES.find((a) => a.slug === 'apple-watch-series-12-2026');
@@ -661,6 +664,15 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
             article.valid_responses_count && article.valid_responses_count > 0 && !article.is_illustrative_demo
           );
 
+          // Connector articles list their own sources in the body; no brand source box.
+          if (isConnectorArticle(article)) {
+            return `
+            <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 mt-8 text-sm text-slate-700 leading-relaxed">
+              <strong>About this article:</strong> Written by the Voice Flow 360 Editorial Team from the public sources listed above. It is not a survey and contains no Voice Flow 360 panel data.
+            </section>
+          `;
+          }
+
           const brandLinks = getBrandSourceLinks(article.brand_id, article.brand_name, article.slug);
 
           if (isEmpiricalSurvey) {
@@ -726,11 +738,11 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
 
 
         <!-- Persistent Footer Disclaimer Required on Every Article -->
-        <div class="persistent-footer-disclaimer bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-center mt-6">
+        ${hasThirdPartyBrand(article) ? `<div class="persistent-footer-disclaimer bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-center mt-6">
           <p class="text-xs font-semibold text-amber-900 leading-normal">
             Independent analysis by Voice Flow 360. Not affiliated with, endorsed by, or sponsored by ${escapeHtml(article.brand_name)}.
           </p>
-        </div>
+        </div>` : ''}
 
         <div class="pt-6 border-t border-slate-200 text-center">
           <a href="/brand-research-studies" class="inline-flex items-center gap-2 text-sm font-bold text-purple-600 hover:text-purple-800 transition-colors">

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { getBrandSourceLinks } from '../utils/brandSources';
-import { INITIAL_RESEARCH_ARTICLES } from '../data/initialResearchArticles';
+import { INITIAL_RESEARCH_ARTICLES, isConnectorArticle, hasThirdPartyBrand } from '../data/initialResearchArticles';
 import { getEditorialCoverSpec } from '../utils/editorialMedia';
 import { AdSenseAd } from './AdSenseAd';
 import { SEOHead } from './SEOHead';
@@ -523,7 +523,12 @@ export const BrandResearchStudyDetail: React.FC<BrandResearchStudyDetailProps> =
         </div>
 
         {/* Research Transparency & Methodology Audit Box */}
-        <section className="my-8 p-5 sm:p-7 bg-white rounded-md border border-stone-200 space-y-5">
+        {isConnectorArticle(article) ? (
+          <section className="my-8 p-5 bg-white rounded-md border border-stone-200 text-sm text-stone-700 leading-relaxed">
+            <strong className="text-[#141413]">About this article:</strong> Written by the Voice Flow 360 Editorial Team from the public sources listed above. It is not a survey and contains no Voice Flow 360 panel data.
+          </section>
+        ) : (
+<section className="my-8 p-5 sm:p-7 bg-white rounded-md border border-stone-200 space-y-5">
           <div className="flex items-start justify-between flex-wrap gap-3 pb-4 border-b border-stone-200">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-md bg-[#F8F7F4] border border-stone-200 text-[#1E3A8A] flex items-center justify-center shrink-0">
@@ -734,8 +739,10 @@ export const BrandResearchStudyDetail: React.FC<BrandResearchStudyDetailProps> =
             </div>
           )}
         </section>
+        )}
 
         {/* Persistent Footer Disclaimer */}
+        {hasThirdPartyBrand(article) && (
         <div className="my-8 p-5 bg-white border border-stone-200 rounded-md text-center">
           <div className="flex items-center justify-center gap-1.5 text-[#141413] font-semibold text-xs mb-1">
             <AlertCircle className="w-4 h-4 text-[#9A3412] shrink-0" />
@@ -746,6 +753,7 @@ export const BrandResearchStudyDetail: React.FC<BrandResearchStudyDetailProps> =
             {article.brand_name}.
           </p>
         </div>
+        )}
 
         {/* Related Studies Grid */}
         {relatedArticles.length > 0 && (
