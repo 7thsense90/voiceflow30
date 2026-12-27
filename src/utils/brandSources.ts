@@ -595,7 +595,7 @@ export function getBrandSourceLinks(brandId?: string, brandName?: string, articl
         corporateFilings: entry.announcementOrFilings,
         customerReviews: entry.verifiedReviews,
         editorialMethodText:
-          'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Industry Intelligence Desk.',
+          'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Editorial Team.',
       };
     }
   }
@@ -608,7 +608,7 @@ export function getBrandSourceLinks(brandId?: string, brandName?: string, articl
         corporateFilings: entry.announcementOrFilings,
         customerReviews: entry.verifiedReviews,
         editorialMethodText:
-          'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Industry Intelligence Desk.',
+          'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Editorial Team.',
       };
     }
   }
@@ -700,7 +700,7 @@ export function getBrandSourceLinks(brandId?: string, brandName?: string, articl
       corporateFilings: entry.announcementOrFilings,
       customerReviews: entry.verifiedReviews,
       editorialMethodText:
-        'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Industry Intelligence Desk.',
+        'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Editorial Team.',
     };
   }
 
@@ -731,6 +731,6 @@ export function getBrandSourceLinks(brandId?: string, brandName?: string, articl
       note: 'Aggregated editorial ratings from independent consumer electronics testing labs and verified publications',
     },
     editorialMethodText:
-      'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Industry Intelligence Desk.',
+      'Synthesized through secondary desk research: analyzing corporate disclosures, verified product technical specifications, public consumer reviews, and industry benchmark reports compiled by the Voice Flow 360 Editorial Team.',
   };
 }

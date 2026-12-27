@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { BrandSEOArticle } from '../data/brandArticles/types';
-import { getBrandStudyPath } from '../data/brandArticles';
+import { getBrandStudyPath, isBrandArticleIndexed } from '../data/brandArticles';
 import { getBrandSourceLinks } from '../utils/brandSources';
 import { SEOHead } from './SEOHead';
 import { Link } from './Link';
@@ -226,6 +226,7 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
           keywords={article.targetKeywords}
           canonicalPath={dedicatedPath}
           ogType="article"
+          noIndex={!isBrandArticleIndexed(article.brandId)}
           structuredData={[
             {
               '@context': 'https://schema.org',
@@ -233,13 +234,8 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
               headline: article.metaTitle,
               description: article.metaDescription,
               author: {
-                '@type': 'Person',
+                '@type': 'Organization',
                 name: article.author.name,
-                jobTitle: article.author.role,
-                worksFor: {
-                  '@type': 'Organization',
-                  name: article.author.organization,
-                },
               },
               publisher: {
                 '@type': 'Organization',
@@ -354,16 +350,9 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
               title="Copy Dedicated URL"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span>{copiedLink ? 'Link Copied' : 'Share Study'}</span>
+              <span>{copiedLink ? 'Link Copied' : 'Share'}</span>
             </button>
 
-            <button
-              onClick={handleStartSurvey}
-              className="min-h-[40px] inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#1E3A8A] hover:bg-[#1E40AF] px-4 py-1.5 rounded-md transition-colors cursor-pointer"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Participate in Audit</span>
-            </button>
           </div>
         </div>
 
@@ -380,7 +369,7 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
           </div>
 
           <h1 className="font-serif text-[clamp(1.85rem,4vw,3rem)] font-semibold text-[#141413] tracking-tight leading-[1.12]">
-            {article.brandName}: Consumer Sentiment, Demographics &amp; Strategic Brand Insights
+            {article.brandName} Brand Analysis: Products, SWOT &amp; Outlook
           </h1>
 
           <div className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 text-base text-stone-700 leading-relaxed">
@@ -393,16 +382,9 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
           {/* Author Byline */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-y border-stone-200">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-md bg-[#141413] text-white font-serif font-semibold flex items-center justify-center text-sm shrink-0">
-                {article.author.name
-                  .split(' ')
-                  .map((n) => n[0])
-                  .join('')}
-              </div>
               <div>
-                <div className="text-sm font-semibold text-[#141413]">{article.author.name}</div>
-                <div className="text-xs text-stone-500">
-                  {article.author.role} · {article.author.organization}
+                <div className="text-sm font-semibold text-[#141413]">
+                  By <Link to="/about" className="underline hover:text-[#1E3A8A]">{article.author.name}</Link>
                 </div>
               </div>
             </div>
@@ -412,85 +394,26 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
           </div>
         </header>
 
-        {/* Editorial Benchmark Indicators */}
-        <section className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone-200 bg-white rounded-md border border-stone-200">
-          <div className="p-4">
-            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
-              CSAT Benchmark
-            </div>
-            <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#141413] tabular-nums">
-              {article.keyMetrics.customerSatisfactionScore}%
-            </div>
-            <div className="text-[11px] text-stone-500 mt-0.5">Secondary Editorial Estimate</div>
-          </div>
-
-          <div className="p-4">
-            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
-              Advocacy (NPS)
-            </div>
-            <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#1E3A8A] tabular-nums">
-              +{article.keyMetrics.npsScore}
-            </div>
-            <div className="text-[11px] text-stone-500 mt-0.5">Secondary Editorial Estimate</div>
-          </div>
-
-          <div className="p-4">
-            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
-              Positive Sentiment
-            </div>
-            <div className="font-mono text-2xl sm:text-3xl font-semibold text-emerald-800 tabular-nums">
-              {article.keyMetrics.positiveSentiment}%
-            </div>
-            <div className="text-[11px] text-stone-500 mt-0.5 tabular-nums">
-              {article.keyMetrics.negativeSentiment}% Neg / {article.keyMetrics.neutralSentiment}% Neut
-            </div>
-          </div>
-
-          <div className="p-4">
-            <div className="text-[11px] font-mono text-stone-500 uppercase tracking-wider mb-1">
-              Classification
-            </div>
-            <div className="font-serif text-lg sm:text-xl font-semibold text-[#141413] mt-1">
-              Editorial Analysis
-            </div>
-            <div className="text-[11px] text-stone-500 mt-0.5">Secondary Desk Synthesis</div>
-          </div>
-        </section>
-
         {/* Editorial Methodology & Sources */}
         <section className="bg-white rounded-md p-5 sm:p-7 border border-stone-200 text-xs sm:text-sm text-stone-700 space-y-4 leading-relaxed">
           <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-stone-200">
             <div className="flex items-center gap-2 font-serif font-semibold text-[#141413] text-base">
               <ShieldCheck className="w-4 h-4 text-[#1E3A8A]" />
-              <span>Editorial Methodology, Sources &amp; Transparency Disclosure</span>
+              <span>How this analysis was written</span>
             </div>
             <span className="text-[11px] font-mono uppercase tracking-wider text-[#9A3412] font-semibold">
               Editorial Analysis
             </span>
           </div>
 
+          <p className="text-stone-700 text-sm">
+            This is an editorial analysis based on public sources: company product pages, investor reports and independent reviews. It is not a survey and contains no Voice Flow 360 panel data.
+          </p>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-1">
-              <span className="font-mono font-semibold text-stone-600 uppercase tracking-wider block text-[11px]">
-                Editorial Method
-              </span>
-              <p className="text-stone-700 text-xs sm:text-sm">{sourceLinks.editorialMethodText}</p>
-            </div>
-
-            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-1">
-              <span className="font-mono font-semibold text-stone-600 uppercase tracking-wider block text-[11px]">
-                Author &amp; Reviewer
-              </span>
-              <p className="text-stone-700 text-xs sm:text-sm">
-                <strong className="text-[#141413]">Author:</strong> {article.author.name} ({article.author.role})
-                <br />
-                <strong className="text-[#141413]">Audited by:</strong> Voice Flow 360 Research Standards Desk
-              </p>
-            </div>
-
             <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-2 md:col-span-2">
               <span className="font-mono font-semibold text-stone-600 uppercase tracking-wider block text-[11px]">
-                Primary Linked Sources &amp; Public References
+                Sources
               </span>
               <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 {[
@@ -519,196 +442,6 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
               </ul>
             </div>
 
-            <div className="p-4 rounded-md bg-[#F8F7F4] border border-stone-200 space-y-1 md:col-span-2">
-              <span className="font-mono font-semibold text-[#9A3412] uppercase tracking-wider block text-[11px]">
-                Editorial Limitations &amp; Separation Notice
-              </span>
-              <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
-                This publication is an editorial desk synthesis based on secondary sources, not a direct respondent probability survey. Fieldwork dates, recruitment procedures, and panel sample sizes are excluded from editorial analyses because no primary panel was fielded for this report.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Consumer Perception Matrix: What People Say, Feel, Think */}
-        <section className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-[#1E3A8A]" />
-              <h2 className="font-serif text-xl font-semibold text-[#141413]">
-                What Consumers Say, Feel &amp; Think
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono tabular-nums text-stone-600">
-              <span>
-                Emotional Connection:{' '}
-                <strong className="text-[#141413]">
-                  {article.brandPerception.emotionalConnectionRating}/100
-                </strong>
-              </span>
-              <span>·</span>
-              <span>
-                Brand Trust:{' '}
-                <strong className="text-[#141413]">
-                  {article.brandPerception.brandTrustScore}/100
-                </strong>
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-[#F8F7F4] p-4 rounded-md border border-stone-200 space-y-2.5">
-              <h3 className="text-xs font-mono uppercase text-[#1E3A8A] tracking-wider font-semibold">
-                What People Say
-              </h3>
-              <ul className="divide-y divide-stone-200">
-                {article.brandPerception.whatPeopleSay.map((quote, idx) => (
-                  <li
-                    key={idx}
-                    className="py-2 first:pt-0 last:pb-0 text-xs sm:text-sm text-stone-700 italic leading-relaxed"
-                  >
-                    {quote}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-[#F8F7F4] p-4 rounded-md border border-stone-200 space-y-2.5">
-              <h3 className="text-xs font-mono uppercase text-[#9A3412] tracking-wider font-semibold">
-                What People Feel
-              </h3>
-              <ul className="divide-y divide-stone-200">
-                {article.brandPerception.whatPeopleFeel.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="py-2 first:pt-0 last:pb-0 text-xs sm:text-sm text-stone-700 leading-relaxed"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-[#F8F7F4] p-4 rounded-md border border-stone-200 space-y-2.5">
-              <h3 className="text-xs font-mono uppercase text-emerald-800 tracking-wider font-semibold">
-                What People Think
-              </h3>
-              <ul className="divide-y divide-stone-200">
-                {article.brandPerception.whatPeopleThink.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="py-2 first:pt-0 last:pb-0 text-xs sm:text-sm text-stone-700 leading-relaxed"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* Demographic & Geographic Segregation */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-4">
-            <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#1E3A8A]" />
-              <h2 className="font-serif text-lg font-semibold text-[#141413]">
-                Demographic Breakdown
-              </h2>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-[11px] font-mono uppercase text-stone-500 tracking-wider">
-                Age Group Representation
-              </h3>
-              {article.demographicBreakdown.ageGroups.map((age, idx) => (
-                <div key={idx} className="space-y-1">
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="text-[#141413]">{age.label}</span>
-                    <span className="font-mono text-[#1E3A8A] tabular-nums">{age.percentage}%</span>
-                  </div>
-                  <div className="h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#1E3A8A] rounded-full"
-                      style={{ width: `${age.percentage}%` }}
-                    />
-                  </div>
-                  {age.description && (
-                    <p className="text-[11px] text-stone-500">{age.description}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-mono text-stone-500 uppercase tracking-wider">
-                Gender Split
-              </span>
-              <div className="flex gap-3 font-mono tabular-nums">
-                {article.demographicBreakdown.genderSplit.map((g, idx) => (
-                  <span key={idx} className="text-stone-700">
-                    {g.label}: <strong className="text-[#141413]">{g.percentage}%</strong>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-5 sm:p-6 rounded-md border border-stone-200 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Globe2 className="w-5 h-5 text-[#1E3A8A]" />
-                <div>
-                  <h2 className="font-serif text-lg font-semibold text-[#141413]">
-                    Global Market Distribution
-                  </h2>
-                  <p className="text-[11px] text-stone-500">
-                    Secondary industry filings &amp; market share figures
-                  </p>
-                </div>
-              </div>
-              <span className="text-[11px] font-mono text-[#1E3A8A] font-semibold">
-                {article.geographicSegregation.dominantTerritory}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {article.geographicSegregation.regions.map((reg, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 bg-[#F8F7F4] rounded-md border border-stone-200 space-y-1.5"
-                >
-                  <div className="flex justify-between text-xs font-medium">
-                    <span className="text-[#141413]">{reg.region}</span>
-                    <span className="font-mono text-[#1E3A8A] tabular-nums">
-                      {reg.sharePercentage}% Share
-                    </span>
-                  </div>
-                  <div className="h-1.5 bg-stone-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#1E3A8A] rounded-full"
-                      style={{ width: `${reg.sharePercentage}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-stone-600 pt-0.5 gap-2">
-                    <span className="truncate">Key: {reg.keyMarkets}</span>
-                    <span className="text-emerald-800 font-mono font-semibold shrink-0">
-                      {reg.growthTrend}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-3 bg-[#F8F7F4] rounded-md border border-stone-200 text-xs text-stone-700 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>
-                Fastest Growing Region:{' '}
-                <strong className="text-[#141413]">
-                  {article.geographicSegregation.fastestGrowingRegion}
-                </strong>
-              </span>
-            </div>
           </div>
         </section>
 
@@ -803,7 +536,7 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
               Suggested Improvements &amp; Roadmap
             </h2>
             <p className="text-xs sm:text-sm text-stone-300">
-              Actionable priorities synthesized from market performance signals, competitor benchmarking, and consumer sentiment trends.
+              Our view of what the company could do next, based on the public sources above.
             </p>
           </div>
 
@@ -853,7 +586,7 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
           <div className="flex items-center gap-2 pb-4 border-b border-stone-200">
             <BookOpen className="w-5 h-5 text-[#1E3A8A]" />
             <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#141413]">
-              Complete Research Report
+              Full Analysis
             </h2>
           </div>
 
@@ -861,6 +594,7 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
         </section>
 
         {/* Frequently Asked Questions Accordion */}
+        {article.faqs.length > 0 && (
         <section className="bg-white p-5 sm:p-8 rounded-md border border-stone-200 space-y-4">
           <div className="flex items-center gap-2 mb-2">
             <HelpCircle className="w-5 h-5 text-[#1E3A8A]" />
@@ -895,38 +629,8 @@ export const BrandSEOArticleView: React.FC<BrandSEOArticleViewProps> = ({ articl
             })}
           </div>
         </section>
+        )}
 
-        {/* Bottom Enterprise CTA */}
-        <section className="bg-[#141413] text-white p-7 sm:p-9 rounded-md border border-stone-800 text-center space-y-4">
-          <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-amber-400">
-            Product Intelligence &amp; Brand Advisory
-          </p>
-
-          <h3 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight max-w-xl mx-auto">
-            Want Direct Consumer Intelligence for {article.brandName}?
-          </h3>
-
-          <p className="text-sm text-stone-300 max-w-lg mx-auto">
-            Voice Flow 360 conducts independent market audits and bespoke consumer panels to help product and research teams make evidence-backed decisions.
-          </p>
-
-          <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3">
-            <button
-              onClick={() => setCurrentView('for-brands')}
-              className="min-h-[44px] px-6 py-3 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white font-semibold text-sm rounded-md transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Building2 className="w-4 h-4" />
-              <span>Request Brand Intelligence Audit</span>
-            </button>
-
-            <button
-              onClick={onBack || (() => setCurrentView('brand-insights'))}
-              className="min-h-[44px] px-5 py-3 bg-stone-900 hover:bg-stone-800 text-stone-200 font-medium text-sm rounded-md border border-stone-700 transition-colors cursor-pointer"
-            >
-              Explore All Brand Insights
-            </button>
-          </div>
-        </section>
       </article>
     </div>
   );

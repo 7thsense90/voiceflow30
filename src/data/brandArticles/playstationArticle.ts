@@ -159,7 +159,7 @@ export const playstationArticle: BrandSEOArticle = {
 
 Sony PlayStation stands as the defining gold standard of modern interactive entertainment. Entering its third decade of console leadership, the brand has successfully navigated the high-stakes ninth console generation, establishing the **PlayStation 5** and **PlayStation 5 Pro** as technological tour-de-forces. However, as production costs soar and player expectations pivot toward live-service ecosystems and multiplatform accessibility, Sony faces unprecedented strategic crossroads.
 
-Drawing on secondary desk research, Sony Group financial disclosures, and public consumer reviews compiled by the Voice Flow 360 Industry Intelligence Desk, this report delivers an authoritative, data-driven analysis of brand perception, customer satisfaction indices, demographic stratification, and operational opportunities.
+Drawing on secondary desk research, Sony Group financial disclosures, and public consumer reviews compiled by the Voice Flow 360 Editorial Team, this report delivers an authoritative, data-driven analysis of brand perception, customer satisfaction indices, demographic stratification, and operational opportunities.
 
 ---
 

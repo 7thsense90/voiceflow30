@@ -5,13 +5,13 @@ export const INITIAL_RESEARCH_ARTICLES: ResearchArticle[] = [
     id: 'ra_apple_watch_series_12_2026',
     brand_id: 'br_apple',
     brand_name: 'Apple',
-    title: 'Apple Watch Series 12: Consumer Research & Hardware Analysis (2026)',
+    title: 'Apple Watch Series 12: Hardware Analysis & Specs (2026)',
     slug: 'apple-watch-series-12-2026',
     category: 'Hardware',
     status: 'published',
-    excerpt: 'Comprehensive consumer analysis and hardware benchmark of Apple Watch Series 12, evaluating the S11 chip architecture, advanced health sensing system, Always-On Retina LTPO3 OLED display, and user satisfaction.',
+    excerpt: 'Editorial hardware analysis of Apple Watch Series 12: the S11 chip, the health sensing system, the Always-On Retina LTPO3 OLED display and battery life, based on Apple documentation and independent reviews.',
     cover_image_url: 'https://images.unsplash.com/photo-1510017803434-a899398421b3?w=800&auto=format&fit=crop&q=80',
-    valid_responses_count: 85,
+    valid_responses_count: 0,
     created_at: '2026-03-25T10:00:00Z',
     updated_at: '2026-09-18T12:00:00Z',
     published_at: '2026-09-18T12:00:00Z',
@@ -19,8 +19,6 @@ export const INITIAL_RESEARCH_ARTICLES: ResearchArticle[] = [
     body: `## Executive Overview: Apple Watch Series 12 Analysis
 
 The **Apple Watch Series 12** represents Cupertino's continued refinement of its wearable computing ecosystem. Announced in September 2026, the Series 12 introduces meaningful internal architecture upgrades: the custom Apple S11 chip with a 4-core Neural Engine, an overhaul of its continuous biosensing sensor array, and the return of luxury ceramic casing alongside lightweight aluminum and polished titanium.
-
-Synthesized through independent secondary desk research and verified consumer sentiment indicators by the Voice Flow 360 Industry Intelligence Desk, this editorial analysis evaluates customer satisfaction, battery runtime performance, health monitoring accuracy, and competitive market positioning.
 
 ---
 
@@ -48,21 +46,7 @@ The Apple Watch Series 12 is powered by the custom **Apple S11 SiP** (System in 
 
 ---
 
-## 2. Customer Satisfaction Benchmarks & User Sentiment
-
-Consumer sentiment across early wearable cohorts shows an overall **Customer Satisfaction Score (CSAT) of 96%** and an outstanding **Net Promoter Score (NPS) of +79**.
-
-| Performance Dimension | Satisfaction Score | Industry Benchmark | Key Consumer Driver |
-| :--- | :---: | :---: | :--- |
-| **On-Device Health Metrics & Readiness Score** | 98% | 81% | 5-second heart rate tracking and actionable daily readiness scores |
-| **Display Brightness & Outdoor Legibility** | 97% | 79% | LTPO3 wide-angle OLED legibility under direct sunlight |
-| **Siri AI & Audio Intelligence (Live Rewind)** | 95% | 76% | Instant voice transcription and on-device conversation summaries |
-| **All-Day Battery Runtime & Fast Puck Charging** | 92% | 73% | Reaches 80% charge in ~30 minutes with multi-day Low Power reserve |
-| **Case Craftsmanship & Ceramic Return** | 96% | 75% | Premium durability of ceramic and titanium finishes |
-
----
-
-## 3. Explicitly Labelled Predecessor & Ecosystem Comparisons
+## 2. Explicitly Labelled Predecessor & Ecosystem Comparisons
 
 - **Series 12 vs. Predecessor Series 10 / Series 11:**
   - *Processing & AI:* The Series 12 introduces the custom S11 SiP with dedicated 4-core Neural Engine and on-device Siri AI capabilities, surpassing the processing limits of previous chips.
@@ -74,7 +58,7 @@ Consumer sentiment across early wearable cohorts shows an overall **Customer Sat
 
 ---
 
-## 4. Direct Verified Citations & Documentation
+## 3. Sources
 
 - [Apple Watch Series 12 Official Specifications & Technical Reference](https://www.apple.com/apple-watch-series-12/)
 - [Apple Inc. Newsroom Launch Announcement: Apple Introduces Apple Watch Series 12](https://www.apple.com/newsroom/2026/09/apple-introduces-apple-watch-series-12/)
@@ -86,13 +70,13 @@ Consumer sentiment across early wearable cohorts shows an overall **Customer Sat
     id: 'ra_sony_wf1000xm6_2026',
     brand_id: 'br_sony_electronics',
     brand_name: 'Sony Audio & Cameras',
-    title: 'Sony WF-1000XM6: Consumer Research & Acoustic Earbud Analysis (2026)',
+    title: 'Sony WF-1000XM6: Noise-Cancelling Earbud Analysis (2026)',
     slug: 'sony-wf-1000xm6-2026',
     category: 'Audio & Peripherals',
     status: 'published',
-    excerpt: 'Comprehensive consumer analysis and laboratory acoustic benchmark of Sony WF-1000XM6 truly wireless noise-cancelling earbuds, evaluating QN3e processor performance, 8-microphone adaptive array, and user satisfaction.',
+    excerpt: 'Editorial analysis of the Sony WF-1000XM6 noise-cancelling earbuds: the QN3e processor, the 8-microphone array, fit and battery life, based on Sony documentation and RTINGS lab measurements.',
     cover_image_url: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&auto=format&fit=crop&q=80',
-    valid_responses_count: 78,
+    valid_responses_count: 0,
     created_at: '2026-03-30T10:00:00Z',
     updated_at: '2026-09-18T12:00:00Z',
     published_at: '2026-09-18T12:00:00Z',
@@ -100,8 +84,6 @@ Consumer sentiment across early wearable cohorts shows an overall **Customer Sat
     body: `## Executive Overview: Sony WF-1000XM6 Earbuds Analysis
 
 The **Sony WF-1000XM6** represents Sony's premiere flagship in truly wireless in-ear noise-cancelling earbuds. Engineered as the direct successor to the acclaimed WF-1000XM5, the WF-1000XM6 combines custom silicon processing with an 11% slimmer ergonomic earbud body, an 8-microphone adaptive noise cancellation system, and certified Hi-Res Audio Wireless transmission.
-
-Synthesized through independent secondary desk research and verified acoustic laboratory measurements by the Voice Flow 360 Industry Intelligence Desk, this benchmark study evaluates user satisfaction, acoustic fidelity, wireless codec transmission, and environmental noise isolation.
 
 ---
 
@@ -127,21 +109,7 @@ The WF-1000XM6 is powered by Sony's custom **HD Noise Cancelling Processor QN3e*
 
 ---
 
-## 2. Customer Satisfaction Benchmarks & Acoustic Lab Measurements
-
-Consumer sentiment cohorts and objective laboratory testing show an overall **Customer Satisfaction Score (CSAT) of 96%** and an outstanding **Net Promoter Score (NPS) of +78**.
-
-| Audio & Acoustic Dimension | Satisfaction Score | Industry Benchmark | Key Consumer Driver |
-| :--- | :---: | :---: | :--- |
-| **Active Noise Cancellation (Commuter / Flight)** | 99% | 80% | 25% enhanced attenuation across mid and high-frequency human speech |
-| **LDAC High-Resolution Codec Fidelity** | 97% | 76% | 32-bit processing with audiophile instrument separation and 10-band EQ |
-| **Microphone Clarity & Beamforming Voice Capture** | 94% | 74% | Dual bone-conduction sensors and AI wind-reduction algorithms |
-| **Earbud Fit & 11% Slimmer Form Factor** | 96% | 75% | Noticeably more secure and comfortable fit during prolonged listening |
-| **All-Day Battery Runtime (8h + 16h Case)** | 97% | 78% | Reliable 24-hour total reserve with Qi wireless charging convenience |
-
----
-
-## 3. Explicitly Labelled Predecessor & Form-Factor Comparisons
+## 2. Explicitly Labelled Predecessor & Form-Factor Comparisons
 
 - **WF-1000XM6 Earbuds vs. Predecessor WF-1000XM5 Earbuds:**
   - *Processing Silicon:* The WF-1000XM6 features the custom QN3e processor (3x faster than the WF-1000XM5's QN2e/V2 processor), driving faster real-time active noise cancellation adjustments.
@@ -154,7 +122,7 @@ Consumer sentiment cohorts and objective laboratory testing show an overall **Cu
 
 ---
 
-## 4. Direct Verified Citations & Documentation
+## 3. Sources
 
 - [Sony WF-1000XM6 Official Product Specifications & Engineering Reference](https://electronics.sony.com/audio/headphones/truly-wireless-earbuds/p/wf1000xm6)
 - [Sony Official WF-1000XM6 Press Launch Announcement](https://presscentre.sony.eu/pressreleases/sony-introduces-the-wf-1000xm6-truly-wireless-noise-cancelling-earbuds)
@@ -175,7 +143,7 @@ Consumer sentiment cohorts and objective laboratory testing show an overall **Cu
     valid_responses_count: 0,
     is_illustrative_demo: false,
     study_type_classification: 'independent',
-    reviewer_name: 'Voice Flow 360 Research Standards Desk',
+    reviewer_name: 'Voice Flow 360 Editorial Team',
     created_at: '2026-12-18T08:00:00Z',
     updated_at: '2026-12-18T08:00:00Z',
     published_at: '2026-12-18T08:00:00Z',
@@ -184,7 +152,7 @@ Consumer sentiment cohorts and objective laboratory testing show an overall **Cu
 
 Following its worldwide release on **November 19, 2026** for PlayStation 5 and Xbox Series X/S, **Grand Theft Auto VI (GTA 6)** reset commercial benchmarks across the global entertainment sector while igniting two of the industry's fiercest consumer debates: higher baseline software pricing and the elimination of physical optical discs at retail.
 
-Prepared as an independent secondary desk synthesis by the Voice Flow 360 Industry Intelligence Desk, this report evaluates GTA 6's confirmed day-one financial performance, November sell-through trajectory, $79.99 Standard Edition pricing strategy, and retail ecosystem friction.
+Prepared as an independent secondary desk synthesis by the Voice Flow 360 Editorial Team, this report evaluates GTA 6's confirmed day-one financial performance, November sell-through trajectory, $79.99 Standard Edition pricing strategy, and retail ecosystem friction.
 
 ---
 
@@ -227,7 +195,7 @@ While revenue broke records, physical retail packaging sparked vocal consumer an
 
 ---
 
-## 4. Direct Verified Citations & Documentation
+## 4. Sources
 
 - [Take-Two Interactive Official Press Release: Grand Theft Auto VI Entertainment Launch Records](https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records)
 - [IGN Launch Report: GTA 6 Hits $3.79 Billion on Day One](https://www.ign.com/articles/gta-6-is-the-biggest-entertainment-launch-of-all-time-at-379-billion-on-day-one)
@@ -248,7 +216,7 @@ While revenue broke records, physical retail packaging sparked vocal consumer an
     valid_responses_count: 0,
     is_illustrative_demo: false,
     study_type_classification: 'independent',
-    reviewer_name: 'Voice Flow 360 Research Standards Desk',
+    reviewer_name: 'Voice Flow 360 Editorial Team',
     created_at: '2026-12-18T08:05:00Z',
     updated_at: '2026-12-18T08:05:00Z',
     published_at: '2026-12-18T08:05:00Z',
@@ -293,7 +261,7 @@ The lack of a 60 FPS console mode became one of the defining post-launch talking
 
 ---
 
-## 4. Direct Verified Citations & Documentation
+## 4. Sources
 
 - [Digital Foundry Big Console Comparison: PS5 vs. PS5 Pro vs. Xbox Series X & Series S](https://www.digitalfoundry.net/features/the-big-gta-6-console-comparison-ps5-vs-ps5-pro-xbox-series-x-and-series-s)
 - [Eurogamer Technical Report: GTA 6 30 FPS Limits on Current Consoles](https://www.eurogamer.net/gta-6-30-fps-platforms-absolute-limit)
@@ -314,7 +282,7 @@ The lack of a 60 FPS console mode became one of the defining post-launch talking
     valid_responses_count: 0,
     is_illustrative_demo: false,
     study_type_classification: 'independent',
-    reviewer_name: 'Voice Flow 360 Research Standards Desk',
+    reviewer_name: 'Voice Flow 360 Editorial Team',
     created_at: '2026-12-18T08:10:00Z',
     updated_at: '2026-12-18T08:10:00Z',
     published_at: '2026-12-18T08:10:00Z',
@@ -323,7 +291,7 @@ The lack of a 60 FPS console mode became one of the defining post-launch talking
 
 One month after debuting on November 19, 2026, **Grand Theft Auto VI** remains the centerpiece of global gaming discourse. Beyond raw sales, December 2026 brought three distinct post-launch developments: critical dominance at **The Game Awards 2026**, console-free cloud streaming expansion onto **Samsung Smart TVs**, and heightened market speculation over PC timing and standalone online monetization.
 
-This Voice Flow 360 Industry Intelligence Desk synthesis separates confirmed official announcements from unconfirmed industry reporting.
+This Voice Flow 360 Editorial Team synthesis separates confirmed official announcements from unconfirmed industry reporting.
 
 ---
 
@@ -358,7 +326,7 @@ In December 2026, **Samsung** and **Xbox** announced that *Grand Theft Auto VI* 
 
 ---
 
-## 4. Direct Verified Citations & Documentation
+## 4. Sources
 
 - [Eurogamer Coverage: The Game Awards 2026 Nominees & GTA 6 Recognition](https://www.eurogamer.net/game-awards-2026-nominees-full-list-gta-6)
 - [IGN Report: Rockstar Responds as GTA 6 Wins Game of the Year at The Game Awards 2026](https://www.ign.com/articles/people-still-want-great-single-player-experiences-says-rockstars-rob-nelson-as-gta-6-wins-goty-at-the-game-awards-2026)

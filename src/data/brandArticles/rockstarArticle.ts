@@ -159,7 +159,7 @@ export const rockstarArticle: BrandSEOArticle = {
 
 There are successful video game developers, there are massive media conglomerates, and then there is **Rockstar Games**. Standing alone at the absolute summit of modern pop culture, Rockstar has achieved a cultural resonance that transcends the boundaries of the interactive medium. When a new *Grand Theft Auto* trailer debuts, world news stations interrupt regular broadcasting, social media algorithms freeze, and global stock markets react.
 
-With *Grand Theft Auto V* having sold over **200 million copies** and *Grand Theft Auto VI* having launched on November 19, 2026 to a reported **$3.79 billion in day-one retail sales** alongside **Game of the Year** honors at The Game Awards 2026, Rockstar stands at an unprecedented commercial peak. Synthesizing public Take-Two Interactive financial reports, media announcements, and community commentary compiled by the Voice Flow 360 Industry Intelligence Desk, this editorial analysis examines Rockstar's brand equity, demographic reach, and post-launch strategic pressures.
+With *Grand Theft Auto V* having sold over **200 million copies** and *Grand Theft Auto VI* having launched on November 19, 2026 to a reported **$3.79 billion in day-one retail sales** alongside **Game of the Year** honors at The Game Awards 2026, Rockstar stands at an unprecedented commercial peak. Synthesizing public Take-Two Interactive financial reports, media announcements, and community commentary compiled by the Voice Flow 360 Editorial Team, this editorial analysis examines Rockstar's brand equity, demographic reach, and post-launch strategic pressures.
 
 ---
 

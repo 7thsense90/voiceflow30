@@ -51,41 +51,8 @@ import {
 
 export * from './types';
 export { generateBrandSEOArticle, getPublishedBrandArticles, findBrandBySlugOrId, slugifyBrandName };
-export {
-  playstationArticle,
-  nintendoArticle,
-  steamArticle,
-  xboxArticle,
-  epicGamesArticle,
-  riotGamesArticle,
-  robloxArticle,
-  blizzardArticle,
-  eaSportsArticle,
-  rockstarArticle,
-  // 20 Extended Brands
-  ubisoftArticle,
-  cdprojektArticle,
-  capcomArticle,
-  squareEnixArticle,
-  appleArticle,
-  samsungArticle,
-  googlePixelArticle,
-  microsoftSurfaceArticle,
-  boseArticle,
-  sonyElectronicsArticle,
-  djiArticle,
-  logitechArticle,
-  razerArticle,
-  openAiArticle,
-  notionArticle,
-  figmaArticle,
-  discordArticle,
-  dellArticle,
-  asusRogArticle,
-  unityArticle,
-};
 
-export const FEATURED_BRAND_ARTICLES: BrandSEOArticle[] = [
+const RAW_BRAND_ARTICLES: BrandSEOArticle[] = [
   playstationArticle,
   nintendoArticle,
   steamArticle,
@@ -119,76 +86,162 @@ export const FEATURED_BRAND_ARTICLES: BrandSEOArticle[] = [
   unityArticle,
 ];
 
-export const BRAND_ARTICLES_MAP: Record<string, BrandSEOArticle> = {
-  [playstationArticle.brandId]: playstationArticle,
-  [nintendoArticle.brandId]: nintendoArticle,
-  [steamArticle.brandId]: steamArticle,
-  [xboxArticle.brandId]: xboxArticle,
-  [epicGamesArticle.brandId]: epicGamesArticle,
-  [riotGamesArticle.brandId]: riotGamesArticle,
-  [robloxArticle.brandId]: robloxArticle,
-  [blizzardArticle.brandId]: blizzardArticle,
-  [eaSportsArticle.brandId]: eaSportsArticle,
-  [rockstarArticle.brandId]: rockstarArticle,
-  // 20 Extended Brands
-  [ubisoftArticle.brandId]: ubisoftArticle,
-  [cdprojektArticle.brandId]: cdprojektArticle,
-  [capcomArticle.brandId]: capcomArticle,
-  [squareEnixArticle.brandId]: squareEnixArticle,
-  [appleArticle.brandId]: appleArticle,
-  [samsungArticle.brandId]: samsungArticle,
-  [googlePixelArticle.brandId]: googlePixelArticle,
-  [microsoftSurfaceArticle.brandId]: microsoftSurfaceArticle,
-  [boseArticle.brandId]: boseArticle,
-  [sonyElectronicsArticle.brandId]: sonyElectronicsArticle,
-  [djiArticle.brandId]: djiArticle,
-  [logitechArticle.brandId]: logitechArticle,
-  [razerArticle.brandId]: razerArticle,
-  [openAiArticle.brandId]: openAiArticle,
-  [notionArticle.brandId]: notionArticle,
-  [figmaArticle.brandId]: figmaArticle,
-  [discordArticle.brandId]: discordArticle,
-  [dellArticle.brandId]: dellArticle,
-  [asusRogArticle.brandId]: asusRogArticle,
-  [unityArticle.brandId]: unityArticle,
+/**
+ * Editorial byline used on every brand analysis page.
+ * Change these three values to put a named author on all pages at once.
+ */
+export const EDITORIAL_AUTHOR = {
+  name: 'Voice Flow 360 Editorial Team',
+  role: 'Editorial',
+  organization: 'Voice Flow 360',
 };
 
 /**
- * Dedicated Canonical SEO Paths for Brand User Research Studies
- * Each follows the high-converting keyword pattern: /brand-insights/[brand-name]-user-research-study
+ * Brand analysis pages that stay indexable. Every other brand page is
+ * served with noindex and left out of the sitemap until it is rewritten.
+ */
+export const INDEXED_BRAND_IDS: ReadonlySet<string> = new Set([
+  'br_playstation',
+  'br_nintendo',
+  'br_steam',
+  'br_xbox',
+  'br_epicgames',
+  'br_rockstar',
+  'br_apple',
+  'br_samsung',
+  'br_sony_electronics',
+  'br_openai',
+  'br_notion',
+  'br_discord',
+]);
+
+export function isBrandArticleIndexed(brandId: string): boolean {
+  return INDEXED_BRAND_IDS.has(brandId);
+}
+
+// Text that claims survey results or panel data the site has not collected.
+const SURVEY_CLAIM = /survey|respondent|CSAT|\bNPS\b|net promoter|customer research identifies|satisfaction (score|rating|benchmark|metric|level)/i;
+// Sentences that announce sections (satisfaction scores, demographics) that are no longer on the page.
+const SECTION_PROMISE = /this editorial analysis (evaluates|explores|examines|deconstructs)/i;
+const FAQ_CLAIM = /survey|CSAT|\bNPS\b|net promoter|satisfaction|demographic|gender|average age|sentiment|\d+\s?%/i;
+const DROPPED_SECTION = /^## \d*\.?\s*(What .* Say|Customer Satisfaction|Customer Demographic|Demographics)/i;
+
+function dropClaimSentences(text: string): string {
+  return text
+    .split(/(?<=[.!?])\s+(?=[A-Z"“*])/)
+    .filter((sentence) => !SURVEY_CLAIM.test(sentence) && !SECTION_PROMISE.test(sentence))
+    .join(' ')
+    .trim();
+}
+
+function dropClaimItems(items: string[]): string[] {
+  return items.filter((item) => !SURVEY_CLAIM.test(item) && !/gender|brand awareness reaches/i.test(item));
+}
+
+function cleanMarkdown(markdown: string): string {
+  const sections = markdown.split(/\n(?=## )/).filter((section) => !DROPPED_SECTION.test(section.trim()));
+  let counter = 0;
+  return sections
+    .map((section) => {
+      const lines = section.split('\n').map((line) => {
+        if (/^## \d+\.\s/.test(line)) {
+          counter += 1;
+          return line.replace(/^## \d+\.\s/, `## ${counter}. `);
+        }
+        if (!line.trim() || line.startsWith('#') || line.startsWith('|') || line.trim() === '---') return line;
+        if (/^\s*([-*]|\d+\.)\s/.test(line)) return SURVEY_CLAIM.test(line) ? null : line;
+        return dropClaimSentences(line);
+      });
+      return lines.filter((line) => line !== null).join('\n');
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * Removes everything from a brand article that reads as survey output:
+ * satisfaction and NPS figures, sentiment splits, demographic and regional
+ * shares, quoted "consumer" statements and personal bylines. What is left
+ * is the editorial analysis: overview, products, SWOT and outlook.
+ */
+function toEditorialAnalysis(article: BrandSEOArticle): BrandSEOArticle {
+  const fullArticleMarkdown = cleanMarkdown(article.fullArticleMarkdown);
+  return {
+    ...article,
+    metaTitle: `${article.brandName} Brand Analysis: Products, SWOT & Outlook (2026)`,
+    metaDescription: `Editorial analysis of ${article.brandName}: flagship products, strengths and weaknesses, market opportunities, competitive threats and outlook, based on public sources.`,
+    targetKeywords: article.targetKeywords.filter((k) => !/sentiment|satisfaction|demographic|survey|research study/i.test(k)),
+    author: EDITORIAL_AUTHOR,
+    wordCount: fullArticleMarkdown.split(/\s+/).length,
+    executiveSummary: dropClaimSentences(article.executiveSummary),
+    productsServicesReview: {
+      ...article.productsServicesReview,
+      summary: dropClaimSentences(article.productsServicesReview.summary),
+      keyStrengths: dropClaimItems(article.productsServicesReview.keyStrengths),
+    },
+    swotAnalysis: {
+      strengths: dropClaimItems(article.swotAnalysis.strengths),
+      weaknesses: dropClaimItems(article.swotAnalysis.weaknesses),
+      opportunities: dropClaimItems(article.swotAnalysis.opportunities),
+      threats: dropClaimItems(article.swotAnalysis.threats),
+    },
+    suggestedImprovements: {
+      immediatePriorities: dropClaimItems(article.suggestedImprovements.immediatePriorities),
+      longTermStrategicMoves: dropClaimItems(article.suggestedImprovements.longTermStrategicMoves),
+    },
+    creativeOutlook: {
+      aiIntegration: dropClaimSentences(article.creativeOutlook.aiIntegration),
+      ecosystemEvolution: dropClaimSentences(article.creativeOutlook.ecosystemEvolution),
+      nextGenConsumerTrends: dropClaimSentences(article.creativeOutlook.nextGenConsumerTrends),
+    },
+    faqs: article.faqs.filter((f) => !FAQ_CLAIM.test(`${f.question} ${f.answer}`)),
+    fullArticleMarkdown,
+  };
+}
+
+export const FEATURED_BRAND_ARTICLES: BrandSEOArticle[] = RAW_BRAND_ARTICLES.map(toEditorialAnalysis);
+
+export const BRAND_ARTICLES_MAP: Record<string, BrandSEOArticle> = Object.fromEntries(
+  FEATURED_BRAND_ARTICLES.map((article) => [article.brandId, article])
+);
+
+/**
+ * Canonical paths for brand analysis pages: /brand-insights/[brand-name]-brand-analysis
+ * The older "-user-research-study" URLs still resolve and are redirected to these.
  */
 export const BRAND_STUDY_PATHS: Record<string, string> = {
-  br_playstation: '/brand-insights/sony-playstation-user-research-study',
-  br_nintendo: '/brand-insights/nintendo-user-research-study',
-  br_steam: '/brand-insights/valve-steam-user-research-study',
-  br_xbox: '/brand-insights/microsoft-xbox-user-research-study',
-  br_epicgames: '/brand-insights/epic-games-user-research-study',
-  br_riotgames: '/brand-insights/riot-games-user-research-study',
-  br_roblox: '/brand-insights/roblox-corporation-user-research-study',
-  br_blizzard: '/brand-insights/blizzard-entertainment-user-research-study',
-  br_easports: '/brand-insights/ea-sports-user-research-study',
-  br_rockstargames: '/brand-insights/rockstar-games-user-research-study',
+  br_playstation: '/brand-insights/sony-playstation-brand-analysis',
+  br_nintendo: '/brand-insights/nintendo-brand-analysis',
+  br_steam: '/brand-insights/valve-steam-brand-analysis',
+  br_xbox: '/brand-insights/microsoft-xbox-brand-analysis',
+  br_epicgames: '/brand-insights/epic-games-brand-analysis',
+  br_riotgames: '/brand-insights/riot-games-brand-analysis',
+  br_roblox: '/brand-insights/roblox-corporation-brand-analysis',
+  br_blizzard: '/brand-insights/blizzard-entertainment-brand-analysis',
+  br_ea_sports: '/brand-insights/ea-sports-brand-analysis',
+  br_rockstar: '/brand-insights/rockstar-games-brand-analysis',
   // 20 Extended Brands
-  br_ubisoft: '/brand-insights/ubisoft-connect-user-research-study',
-  br_cdprojekt: '/brand-insights/cd-projekt-red-user-research-study',
-  br_capcom: '/brand-insights/capcom-user-research-study',
-  br_square_enix: '/brand-insights/square-enix-user-research-study',
-  br_apple: '/brand-insights/apple-user-research-study',
-  br_samsung: '/brand-insights/samsung-electronics-user-research-study',
-  br_google_pixel: '/brand-insights/google-pixel-user-research-study',
-  br_microsoft_surface: '/brand-insights/microsoft-surface-user-research-study',
-  br_bose: '/brand-insights/bose-user-research-study',
-  br_sony_electronics: '/brand-insights/sony-audio-cameras-user-research-study',
-  br_dji: '/brand-insights/dji-drones-gimbals-user-research-study',
-  br_logitech: '/brand-insights/logitech-g-mx-user-research-study',
-  br_razer: '/brand-insights/razer-user-research-study',
-  br_openai: '/brand-insights/openai-chatgpt-user-research-study',
-  br_notion: '/brand-insights/notion-user-research-study',
-  br_figma: '/brand-insights/figma-user-research-study',
-  br_discord: '/brand-insights/discord-user-research-study',
-  br_dell: '/brand-insights/dell-technologies-user-research-study',
-  br_asus_rog: '/brand-insights/asus-rog-user-research-study',
-  br_unity: '/brand-insights/unity-technologies-user-research-study',
+  br_ubisoft: '/brand-insights/ubisoft-connect-brand-analysis',
+  br_cdprojekt: '/brand-insights/cd-projekt-red-brand-analysis',
+  br_capcom: '/brand-insights/capcom-brand-analysis',
+  br_square_enix: '/brand-insights/square-enix-brand-analysis',
+  br_apple: '/brand-insights/apple-brand-analysis',
+  br_samsung: '/brand-insights/samsung-electronics-brand-analysis',
+  br_google_pixel: '/brand-insights/google-pixel-brand-analysis',
+  br_microsoft_surface: '/brand-insights/microsoft-surface-brand-analysis',
+  br_bose: '/brand-insights/bose-brand-analysis',
+  br_sony_electronics: '/brand-insights/sony-audio-cameras-brand-analysis',
+  br_dji: '/brand-insights/dji-drones-gimbals-brand-analysis',
+  br_logitech: '/brand-insights/logitech-g-mx-brand-analysis',
+  br_razer: '/brand-insights/razer-brand-analysis',
+  br_openai: '/brand-insights/openai-chatgpt-brand-analysis',
+  br_notion: '/brand-insights/notion-brand-analysis',
+  br_figma: '/brand-insights/figma-brand-analysis',
+  br_discord: '/brand-insights/discord-brand-analysis',
+  br_dell: '/brand-insights/dell-technologies-brand-analysis',
+  br_asus_rog: '/brand-insights/asus-rog-brand-analysis',
+  br_unity: '/brand-insights/unity-technologies-brand-analysis',
 };
 
 /**
@@ -218,12 +271,12 @@ export const BRAND_STUDY_ALIASES: Record<string, string> = {
   'blizzard-entertainment-user-research-study': 'br_blizzard',
   'blizzard-user-research-study': 'br_blizzard',
   'blizzard': 'br_blizzard',
-  'ea-sports-user-research-study': 'br_easports',
-  'easports-user-research-study': 'br_easports',
-  'ea-sports': 'br_easports',
-  'rockstar-games-user-research-study': 'br_rockstargames',
-  'rockstargames-user-research-study': 'br_rockstargames',
-  'rockstar-games': 'br_rockstargames',
+  'ea-sports-user-research-study': 'br_ea_sports',
+  'easports-user-research-study': 'br_ea_sports',
+  'ea-sports': 'br_ea_sports',
+  'rockstar-games-user-research-study': 'br_rockstar',
+  'rockstargames-user-research-study': 'br_rockstar',
+  'rockstar-games': 'br_rockstar',
   // 20 Extended Brands Aliases
   'ubisoft-user-research-study': 'br_ubisoft',
   'ubisoft-connect-user-research-study': 'br_ubisoft',
@@ -285,11 +338,41 @@ export const BRAND_STUDY_ALIASES: Record<string, string> = {
   'unity-user-research-study': 'br_unity',
   'unity-technologies-user-research-study': 'br_unity',
   'unity': 'br_unity',
+  // Current canonical slugs
+  'sony-playstation-brand-analysis': 'br_playstation',
+  'nintendo-brand-analysis': 'br_nintendo',
+  'valve-steam-brand-analysis': 'br_steam',
+  'microsoft-xbox-brand-analysis': 'br_xbox',
+  'epic-games-brand-analysis': 'br_epicgames',
+  'riot-games-brand-analysis': 'br_riotgames',
+  'roblox-corporation-brand-analysis': 'br_roblox',
+  'blizzard-entertainment-brand-analysis': 'br_blizzard',
+  'ea-sports-brand-analysis': 'br_ea_sports',
+  'rockstar-games-brand-analysis': 'br_rockstar',
+  'ubisoft-connect-brand-analysis': 'br_ubisoft',
+  'cd-projekt-red-brand-analysis': 'br_cdprojekt',
+  'capcom-brand-analysis': 'br_capcom',
+  'square-enix-brand-analysis': 'br_square_enix',
+  'apple-brand-analysis': 'br_apple',
+  'samsung-electronics-brand-analysis': 'br_samsung',
+  'google-pixel-brand-analysis': 'br_google_pixel',
+  'microsoft-surface-brand-analysis': 'br_microsoft_surface',
+  'bose-brand-analysis': 'br_bose',
+  'sony-audio-cameras-brand-analysis': 'br_sony_electronics',
+  'dji-drones-gimbals-brand-analysis': 'br_dji',
+  'logitech-g-mx-brand-analysis': 'br_logitech',
+  'razer-brand-analysis': 'br_razer',
+  'openai-chatgpt-brand-analysis': 'br_openai',
+  'notion-brand-analysis': 'br_notion',
+  'figma-brand-analysis': 'br_figma',
+  'discord-brand-analysis': 'br_discord',
+  'dell-technologies-brand-analysis': 'br_dell',
+  'asus-rog-brand-analysis': 'br_asus_rog',
+  'unity-technologies-brand-analysis': 'br_unity',
 };
 
 /**
- * Returns the canonical dedicated URL for a brand's user research study.
- * Adjusted dynamically per brand to: /brand-insights/[brand-slug]-user-research-study
+ * Returns the canonical URL for a brand analysis page: /brand-insights/[brand-slug]-brand-analysis
  */
 export function getBrandStudyPath(brandIdOrArticle: string | BrandSEOArticle): string {
   const brandId = typeof brandIdOrArticle === 'string' ? brandIdOrArticle : brandIdOrArticle.brandId;
@@ -299,16 +382,32 @@ export function getBrandStudyPath(brandIdOrArticle: string | BrandSEOArticle): s
   const article = BRAND_ARTICLES_MAP[brandId];
   if (article) {
     const slugName = slugifyBrandName(article.brandName);
-    return `/brand-insights/${slugName}-user-research-study`;
+    return `/brand-insights/${slugName}-brand-analysis`;
   }
   // Lookup any brand in the 100 brands directory
   const brandMeta = findBrandBySlugOrId(brandId);
   if (brandMeta) {
     const slugName = slugifyBrandName(brandMeta.name);
-    return `/brand-insights/${slugName}-user-research-study`;
+    return `/brand-insights/${slugName}-brand-analysis`;
   }
   const cleanId = brandId.replace(/^br_/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  return `/brand-insights/${cleanId}-user-research-study`;
+  return `/brand-insights/${cleanId}-brand-analysis`;
+}
+
+/**
+ * Maps an old "/brand-insights/...-user-research-study" URL to its current
+ * canonical path, or returns undefined when no redirect is needed.
+ */
+export function getBrandStudyRedirect(pathname: string): string | undefined {
+  const clean = (pathname || '').split('?')[0].replace(/\/+$/, '').toLowerCase();
+  const match = clean.match(/^\/(?:brand-insights|brands)\/([a-z0-9_-]+?)(?:\/user-research-study)?$/);
+  if (!match) return undefined;
+  const slug = match[1];
+  if (!/user-research-study$/.test(clean)) return undefined;
+  const brandId = BRAND_STUDY_ALIASES[slug] || BRAND_STUDY_ALIASES[`${slug}-user-research-study`];
+  if (!brandId) return undefined;
+  const target = getBrandStudyPath(brandId);
+  return target !== clean ? target : undefined;
 }
 
 /**

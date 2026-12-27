@@ -30,7 +30,7 @@ export const RESEARCH_METHODOLOGY_ARTICLES: EducationalArticle[] = [
     subtitle: 'Moving beyond static grid matrices to dynamic, asynchronous dialogue in modern market research',
     category: 'Survey Methodology',
     readTime: '6 min read',
-    author: 'Voice Flow 360 Research Standards Team',
+    author: 'Voice Flow 360 Editorial Team',
     authorRole: 'Methodology & Research Standards Desk',
     publishedDate: '2026-02-15',
     lastUpdated: '2026-03-20',

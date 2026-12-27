@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { isNoIndexPath } from '../utils/indexPolicy';
 
 export interface SEOHeadProps {
   title: string;
@@ -143,7 +144,8 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     // 2. Standard Meta Tags
     upsertMeta('name', 'description', cleanDescription);
     upsertMeta('name', 'keywords', combinedKeywords);
-    upsertMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
+    const pageIsNoIndex = noIndex || isNoIndexPath(window.location.pathname);
+    upsertMeta('name', 'robots', pageIsNoIndex ? 'noindex, follow' : 'index, follow');
 
     // 3. Canonical Link
     upsertLink('canonical', canonicalUrl);

@@ -7,5 +7,157 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/brand-insights/sony-playstation-user-research-study",
+      "destination": "/brand-insights/sony-playstation-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/nintendo-user-research-study",
+      "destination": "/brand-insights/nintendo-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/valve-steam-user-research-study",
+      "destination": "/brand-insights/valve-steam-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/microsoft-xbox-user-research-study",
+      "destination": "/brand-insights/microsoft-xbox-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/epic-games-user-research-study",
+      "destination": "/brand-insights/epic-games-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/riot-games-user-research-study",
+      "destination": "/brand-insights/riot-games-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/roblox-corporation-user-research-study",
+      "destination": "/brand-insights/roblox-corporation-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/blizzard-entertainment-user-research-study",
+      "destination": "/brand-insights/blizzard-entertainment-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/ea-sports-user-research-study",
+      "destination": "/brand-insights/ea-sports-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/rockstar-games-user-research-study",
+      "destination": "/brand-insights/rockstar-games-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/ubisoft-connect-user-research-study",
+      "destination": "/brand-insights/ubisoft-connect-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/cd-projekt-red-user-research-study",
+      "destination": "/brand-insights/cd-projekt-red-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/capcom-user-research-study",
+      "destination": "/brand-insights/capcom-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/square-enix-user-research-study",
+      "destination": "/brand-insights/square-enix-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/apple-user-research-study",
+      "destination": "/brand-insights/apple-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/samsung-electronics-user-research-study",
+      "destination": "/brand-insights/samsung-electronics-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/google-pixel-user-research-study",
+      "destination": "/brand-insights/google-pixel-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/microsoft-surface-user-research-study",
+      "destination": "/brand-insights/microsoft-surface-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/bose-user-research-study",
+      "destination": "/brand-insights/bose-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/sony-audio-cameras-user-research-study",
+      "destination": "/brand-insights/sony-audio-cameras-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/dji-drones-gimbals-user-research-study",
+      "destination": "/brand-insights/dji-drones-gimbals-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/logitech-g-mx-user-research-study",
+      "destination": "/brand-insights/logitech-g-mx-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/razer-user-research-study",
+      "destination": "/brand-insights/razer-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/openai-chatgpt-user-research-study",
+      "destination": "/brand-insights/openai-chatgpt-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/notion-user-research-study",
+      "destination": "/brand-insights/notion-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/figma-user-research-study",
+      "destination": "/brand-insights/figma-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/discord-user-research-study",
+      "destination": "/brand-insights/discord-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/dell-technologies-user-research-study",
+      "destination": "/brand-insights/dell-technologies-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/asus-rog-user-research-study",
+      "destination": "/brand-insights/asus-rog-brand-analysis",
+      "permanent": true
+    },
+    {
+      "source": "/brand-insights/unity-technologies-user-research-study",
+      "destination": "/brand-insights/unity-technologies-brand-analysis",
+      "permanent": true
+    }
   ]
 }

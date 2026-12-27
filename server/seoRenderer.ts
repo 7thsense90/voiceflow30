@@ -17,6 +17,7 @@ import {
   BrandSEOArticle,
   FEATURED_BRAND_ARTICLES,
   BRAND_ARTICLES_MAP,
+  isBrandArticleIndexed,
 } from '../src/data/brandArticles';
 import { RAW_100_BRANDS, BrandMeta } from '../src/data/brandsData';
 import { LAUNCHED_PRODUCTS } from '../src/data/productReviewsData';
@@ -27,6 +28,7 @@ import {
 } from '../src/data/researchMethodologyArticles';
 import { ResearchArticle } from '../src/types';
 import { getBrandSourceLinks } from '../src/utils/brandSources';
+import { isNoIndexPath } from '../src/utils/indexPolicy';
 
 export interface PageSeoResult {
   title: string;
@@ -107,7 +109,7 @@ function escapeHtml(str: string): string {
 }
 
 const DEFAULT_KEYWORDS =
-  'market research, consumer sentiment, brand feedback, user research studies, voice flow 360, consumer opinions, research rewards, product surveys';
+  'brand analysis, product analysis, market research, consumer surveys, voice flow 360';
 
 /**
  * Resolves the SEO metadata and semantic pre-rendered HTML content for a given URL path.
@@ -521,10 +523,6 @@ function renderBrandResearchStudiesIndexSeo(origin: string, articles: ResearchAr
         <span class="text-slate-700 font-semibold">Brand Research Studies</span>
       </nav>
 
-      <!-- Ad Placement Zone: Header Sponsor -->
-      <div class="ad-unit-zone ad-header-slot my-4 p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-400 font-mono" data-ad-zone="brand-research-index-top">
-        Sponsored Research Announcement &bull; Ad Placement Zone
-      </div>
 
       <header class="mb-10 space-y-3">
         <div class="inline-block px-3 py-1 bg-purple-100 text-purple-800 text-xs font-bold rounded-full uppercase tracking-wider">
@@ -542,10 +540,6 @@ function renderBrandResearchStudiesIndexSeo(origin: string, articles: ResearchAr
         ${articleCardsHtml}
       </section>
 
-      <!-- Ad Placement Zone: Mid-Index Sponsor -->
-      <div class="ad-unit-zone ad-mid-slot my-8 p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-400 font-mono" data-ad-zone="brand-research-index-mid">
-        Commercial Partnership Notice &bull; Ad Placement Zone
-      </div>
 
       <footer class="mt-12 pt-6 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
         <p>Independent analysis by Voice Flow 360. Brand research studies are published for informational and research purposes.</p>
@@ -623,10 +617,6 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
         <span class="text-slate-700 font-semibold truncate max-w-[260px]">${escapeHtml(article.brand_name)}</span>
       </nav>
 
-      <!-- Ad Placement Zone: Top Banner Slot -->
-      <div class="ad-unit-zone ad-top-slot mb-6 p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-400 font-mono" data-ad-zone="brand-research-detail-top">
-        Sponsored Industry Intelligence &bull; Ad Placement Zone
-      </div>
 
       <article class="space-y-8">
         <header class="border-b border-slate-200 pb-6 space-y-4">
@@ -661,10 +651,6 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
           </div>
         </header>
 
-        <!-- Ad Placement Zone: In-Article Sponsor Slot -->
-        <div class="ad-unit-zone ad-in-article-slot my-6 p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-400 font-mono" data-ad-zone="brand-research-detail-mid">
-          Commercial Analysis Placement &bull; Ad Placement Zone
-        </div>
 
         <section class="prose prose-slate max-w-none text-slate-800 space-y-4">
           ${bodyHtml}
@@ -702,7 +688,7 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
                   <div class="sm:col-span-2 bg-white p-3 rounded-xl border border-slate-200">
                     <strong>Sample Limitations &amp; Potential Bias:</strong> ${escapeHtml(article.sample_limitations || 'Convenience sample derived from opted-in panel respondents. Percentages reflect sample responses and are not generalized as representative of the entire population without demographic weighting.')}
                   </div>
-                  <div><strong>Auditor / Reviewer:</strong> ${escapeHtml(article.reviewer_name || 'Voice Flow 360 Research Standards Desk')}</div>
+                  <div><strong>Auditor / Reviewer:</strong> ${escapeHtml(article.reviewer_name || 'Voice Flow 360 Editorial Team')}</div>
                   <div><strong>Classification:</strong> ${article.study_type_classification === 'commissioned' ? 'Commissioned Enterprise Study' : 'Independent Research (Uncommissioned)'}</div>
                 </div>
               </section>
@@ -720,7 +706,7 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
                   <strong>Editorial Method:</strong> ${escapeHtml(brandLinks.editorialMethodText)}
                 </div>
                 <div>
-                  <strong>Author &amp; Reviewer:</strong> Voice Flow 360 Industry Intelligence Desk &bull; Audited by Voice Flow 360 Research Standards Desk
+                  <strong>Author:</strong> Voice Flow 360 Editorial Team
                 </div>
                 <div>
                   <strong>Primary Linked Sources &amp; Public References:</strong>
@@ -738,10 +724,6 @@ function renderBrandResearchStudyArticleSeo(origin: string, article: ResearchArt
           `;
         })()}
 
-        <!-- Ad Placement Zone: Bottom Leaderboard Slot -->
-        <div class="ad-unit-zone ad-bottom-slot my-6 p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-400 font-mono" data-ad-zone="brand-research-detail-bottom">
-          Partner Intelligence Placement &bull; Ad Placement Zone
-        </div>
 
         <!-- Persistent Footer Disclaimer Required on Every Article -->
         <div class="persistent-footer-disclaimer bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 text-center mt-6">
@@ -792,13 +774,9 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
     datePublished: article.publishDate,
     dateModified: article.lastUpdated,
     author: {
-      '@type': 'Person',
+      '@type': 'Organization',
       name: article.author.name,
-      jobTitle: article.author.role,
-      worksFor: {
-        '@type': 'Organization',
-        name: article.author.organization,
-      },
+      url: `${origin}/about`,
     },
     publisher: {
       '@type': 'Organization',
@@ -834,7 +812,7 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
             ${escapeHtml(article.executiveSummary)}
           </p>
           <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-2">
-            <span><strong>Author:</strong> ${escapeHtml(article.author.name)} (${escapeHtml(article.author.role)})</span>
+            <span><strong>By:</strong> <a href="/about" class="text-purple-600 underline">${escapeHtml(article.author.name)}</a></span>
             <span>&bull;</span>
             <span><strong>Published:</strong> ${escapeHtml(article.publishDate)}</span>
             <span>&bull;</span>
@@ -842,52 +820,17 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
           </div>
         </header>
 
-        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4 text-xs text-slate-700 leading-relaxed">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Editorial Methodology, Sources &amp; Transparency Disclosure</h3>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200">Source-Based Editorial Analysis</span>
-          </div>
-          <div class="space-y-3">
-            <div>
-              <strong>Editorial Method:</strong> ${escapeHtml(brandLinks.editorialMethodText)}
-            </div>
-            <div>
-              <strong>Author:</strong> ${escapeHtml(article.author.name)} (${escapeHtml(article.author.role)}) &bull; <strong>Reviewed &amp; Audited by:</strong> Voice Flow 360 Research Standards Desk
-            </div>
-            <div>
-              <strong>Primary Linked Sources &amp; Public References:</strong>
-              <ul class="list-disc pl-5 mt-1 space-y-1">
-                <li><a href="${escapeHtml(brandLinks.officialPortal.url)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brandLinks.officialPortal.label)}</a> - <span class="text-slate-500">${escapeHtml(brandLinks.officialPortal.note)}</span></li>
-                <li><a href="${escapeHtml(brandLinks.corporateFilings.url)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brandLinks.corporateFilings.label)}</a> - <span class="text-slate-500">${escapeHtml(brandLinks.corporateFilings.note)}</span></li>
-                <li><a href="${escapeHtml(brandLinks.customerReviews.url)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brandLinks.customerReviews.label)}</a> - <span class="text-slate-500">${escapeHtml(brandLinks.customerReviews.note)}</span></li>
-              </ul>
-            </div>
-            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-950">
-              <strong>Editorial Limitations &amp; Separation Notice:</strong> This publication is an editorial desk synthesis based on secondary sources, not a direct respondent probability survey. Fieldwork dates, recruitment procedures, and panel sample sizes are excluded from editorial analyses because no primary panel was fielded for this report. Empirical study classifications and panel methodologies are strictly reserved for genuine survey studies supported by actual respondent data.
-            </div>
-          </div>
-        </section>
-
-        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h2 class="text-xl font-bold text-slate-900">Editorial Benchmark Indicators (Secondary Synthesis)</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
-              <div class="text-2xl font-black text-purple-600">${article.keyMetrics.customerSatisfactionScore}%</div>
-              <div class="text-xs text-slate-500 font-medium mt-1">Customer Satisfaction</div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
-              <div class="text-2xl font-black text-indigo-600">${article.keyMetrics.npsScore > 0 ? '+' : ''}${article.keyMetrics.npsScore}</div>
-              <div class="text-xs text-slate-500 font-medium mt-1">Net Promoter Score</div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
-              <div class="text-2xl font-black text-emerald-600">${article.keyMetrics.positiveSentiment}%</div>
-              <div class="text-xs text-slate-500 font-medium mt-1">Positive Sentiment</div>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-slate-200 text-center">
-              <div class="text-2xl font-black text-slate-800">${escapeHtml(article.keyMetrics.globalMarketRank)}</div>
-              <div class="text-xs text-slate-500 font-medium mt-1">Global Sector Rank</div>
-            </div>
-          </div>
+        <section class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3 text-sm text-slate-700 leading-relaxed">
+          <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">How this analysis was written</h2>
+          <p>
+            This is an editorial analysis based on public sources: company product pages, investor reports and independent reviews. It is not a survey and contains no Voice Flow 360 panel data.
+          </p>
+          <p class="font-semibold text-slate-900">Sources</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><a href="${escapeHtml(brandLinks.officialPortal.url)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brandLinks.officialPortal.label)}</a></li>
+            <li><a href="${escapeHtml(brandLinks.corporateFilings.url)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brandLinks.corporateFilings.label)}</a></li>
+            <li><a href="${escapeHtml(brandLinks.customerReviews.url)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline">${escapeHtml(brandLinks.customerReviews.label)}</a></li>
+          </ul>
         </section>
 
         <section class="space-y-4">
@@ -895,7 +838,7 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
           <h3 class="text-lg font-semibold text-purple-900">Flagship Line: ${escapeHtml(article.productsServicesReview.flagshipProduct)}</h3>
           <p class="text-slate-700 leading-relaxed">${escapeHtml(article.productsServicesReview.summary)}</p>
           <div class="space-y-2">
-            <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Key Strengths Highlighted in Public Consumer Reviews &amp; Market Analysis:</h4>
+            <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Key strengths</h4>
             <ul class="list-disc pl-5 space-y-1 text-slate-700 text-sm">
               ${article.productsServicesReview.keyStrengths.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
             </ul>
@@ -933,29 +876,23 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
         </section>
 
         <section class="space-y-4">
-          <h2 class="text-2xl font-bold text-slate-900">Demographic &amp; Regional Sentiment Distribution</h2>
-          <p class="text-slate-700 text-sm leading-relaxed">
-            Secondary market research and industry reports indicate dominant market presence across <strong>${escapeHtml(article.geographicSegregation.dominantTerritory)}</strong>, with the most rapid adoption growth occurring in <strong>${escapeHtml(article.geographicSegregation.fastestGrowingRegion)}</strong>.
-          </p>
-          <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
-            ${article.geographicSegregation.regions.map((r) => `<li><strong>${escapeHtml(r.region)}:</strong> ${r.sharePercentage}% market share (Growth: ${escapeHtml(r.growthTrend)})</li>`).join('')}
-          </ul>
-        </section>
-
-        <section class="space-y-4">
-          <h2 class="text-2xl font-bold text-slate-900">Strategic Advisory &amp; Action Plan</h2>
+          <h2 class="text-2xl font-bold text-slate-900">What the company could do next</h2>
           <div class="space-y-3">
-            <h3 class="text-base font-bold text-slate-800">Immediate Roadmap Priorities</h3>
+            <h3 class="text-base font-bold text-slate-800">Near term</h3>
             <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
               ${article.suggestedImprovements.immediatePriorities.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
             </ul>
-            <h3 class="text-base font-bold text-slate-800 pt-2">Long-Term Growth Initiatives</h3>
+            <h3 class="text-base font-bold text-slate-800 pt-2">Long term</h3>
             <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700">
               ${article.suggestedImprovements.longTermStrategicMoves.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}
             </ul>
           </div>
         </section>
 
+        <section class="space-y-4 border-t border-slate-200 pt-6">
+          ${simpleMarkdownToHtml(article.fullArticleMarkdown)}
+        </section>
+${article.faqs.length > 0 ? `
         <section class="space-y-4 border-t border-slate-200 pt-6">
           <h2 class="text-2xl font-bold text-slate-900">Frequently Asked Questions</h2>
           <dl class="space-y-4">
@@ -966,19 +903,7 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
               </div>
             `).join('')}
           </dl>
-        </section>
-
-        <footer class="bg-gradient-to-r from-purple-900 to-indigo-900 text-white rounded-3xl p-6 sm:p-8 text-center space-y-3">
-          <h3 class="text-xl sm:text-2xl font-extrabold">Participate in ${escapeHtml(article.brandName)} Market Research</h3>
-          <p class="text-xs sm:text-sm text-purple-200 max-w-xl mx-auto">
-            Voice Flow 360 conducts ongoing consumer sentiment surveys with verified respondents. Share your authentic experiences, shape future product lines, and earn research honorariums.
-          </p>
-          <div class="pt-2">
-            <a href="/start-earning" class="inline-block px-6 py-3 bg-white text-purple-950 font-extrabold text-sm rounded-xl shadow-md hover:bg-purple-50 transition-colors">
-              Explore Active Surveys
-            </a>
-          </div>
-        </footer>
+        </section>` : ''}
       </article>
     </div>
   `;
@@ -991,6 +916,7 @@ function renderBrandStudySeo(origin: string, article: BrandSEOArticle): PageSeoR
     keywords: DEFAULT_KEYWORDS,
     structuredData,
     htmlContent,
+    robots: isBrandArticleIndexed(article.brandId) ? undefined : 'noindex, follow',
   };
 }
 
@@ -2274,6 +2200,39 @@ function renderHomepageSeo(origin: string, requestPath: string = '/'): PageSeoRe
  * Injects dynamic page-specific SEO meta tags, canonical link, and pre-rendered HTML
  * into an HTML template string (from index.html).
  */
+/**
+ * Plain HTML site header and footer included in every pre-rendered page, so
+ * crawlers and visitors without JavaScript always get the main navigation
+ * and the About, Contact, Privacy and Terms links. React replaces this
+ * markup with the interactive Navbar and Footer on load.
+ */
+const SSR_SITE_HEADER = `
+    <header class="ssr-site-header border-b border-slate-200 bg-white">
+      <nav aria-label="Main" class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-700">
+        <a href="/" class="font-extrabold text-slate-900">Voice Flow 360</a>
+        <a href="/brand-insights" class="hover:underline">Brand Analysis</a>
+        <a href="/brand-research-studies" class="hover:underline">Product Analysis</a>
+        <a href="/research-methodology" class="hover:underline">Methodology</a>
+        <a href="/how-to-earn" class="hover:underline">Survey Panel</a>
+        <a href="/about" class="hover:underline">About</a>
+        <a href="/contact" class="hover:underline">Contact</a>
+      </nav>
+    </header>`;
+
+const SSR_SITE_FOOTER = `
+    <footer class="ssr-site-footer border-t border-slate-200 bg-white mt-12">
+      <nav aria-label="Footer" class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
+        <a href="/about" class="hover:underline">About</a>
+        <a href="/contact" class="hover:underline">Contact</a>
+        <a href="/privacy" class="hover:underline">Privacy Policy</a>
+        <a href="/terms" class="hover:underline">Terms</a>
+        <a href="/earnings-disclaimer" class="hover:underline">Earnings Disclaimer</a>
+        <a href="/rewards-and-withdrawals" class="hover:underline">Rewards Policy</a>
+        <a href="/faq" class="hover:underline">FAQ</a>
+        <span>&copy; ${new Date().getFullYear()} Voice Flow 360</span>
+      </nav>
+    </footer>`;
+
 export function injectSeoAndContent(htmlTemplate: string, requestPath: string): string {
   const seo = getPageSeoAndContent(requestPath);
   const clampedTitle = clampSeoTitle(seo.title, 64);
@@ -2317,8 +2276,9 @@ export function injectSeoAndContent(htmlTemplate: string, requestPath: string): 
   }
 
   // 4b. Update or replace <meta name="robots"> if specified
-  if (seo.robots) {
-    const robotsTag = `<meta name="robots" content="${escapeHtml(seo.robots)}" />`;
+  const robotsValue = isNoIndexPath(requestPath) ? 'noindex, follow' : seo.robots || '';
+  if (robotsValue) {
+    const robotsTag = `<meta name="robots" content="${escapeHtml(robotsValue)}" />`;
     if (/<meta[^>]*name=["']robots["'][^>]*>/i.test(result)) {
       result = result.replace(/<meta[^>]*name=["']robots["'][^>]*>/i, robotsTag);
     } else {
@@ -2399,7 +2359,7 @@ export function injectSeoAndContent(htmlTemplate: string, requestPath: string): 
   if (seo.htmlContent) {
     result = result.replace(
       /<div id=["']root["']><\/div>/i,
-      `<div id="root">${seo.htmlContent}</div>`
+      `<div id="root">${SSR_SITE_HEADER}${seo.htmlContent}${SSR_SITE_FOOTER}</div>`
     );
   }
 

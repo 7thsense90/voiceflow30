@@ -672,16 +672,6 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Global Action Shortcuts */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <a
-            id="admin-download-code-btn"
-            href="/api/download-source"
-            download="voiceflow360-source.zip"
-            className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-            title="Download full project source code zip for GitHub & Vercel deployment"
-          >
-            <Download className="w-4 h-4 text-emerald-200" />
-            <span>Download Source Code</span>
-          </a>
           <button
             id="admin-email-blast-shortcut-btn"
             onClick={() => setActiveTab('email_campaigns')}

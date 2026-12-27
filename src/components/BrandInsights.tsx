@@ -184,7 +184,7 @@ export const BrandInsights: React.FC = () => {
     <div className="min-h-screen bg-slate-50/70 pb-20 animate-fadeIn">
       <SEOHead
         title="Brand Insights & Product Intelligence Blog | Voice Flow 360"
-        description="Comprehensive product reviews, consumer sentiment analyses, and empirical benchmark reports for brands seeking objective feedback on products and services."
+        description="Editorial brand and product analysis based on public sources: products, strengths, weaknesses and outlook for leading gaming, hardware and software brands."
         keywords={[
           'brand product insights',
           'consumer intelligence blog',
@@ -308,33 +308,13 @@ export const BrandInsights: React.FC = () => {
                   </div>
 
                   <h3 className="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-purple-700 transition-colors leading-tight">
-                    {leadArticle.brandName}: Product Evolution &amp; Verified Consumer Sentiment Study
+                    {leadArticle.brandName} Brand Analysis: Products, SWOT &amp; Outlook
                   </h3>
 
                   <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
                     {leadArticle.executiveSummary}
                   </p>
 
-                  <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100">
-                    <div className="bg-slate-50 p-2.5 rounded-xl text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-500 block">CSAT Rating</span>
-                      <span className="text-base font-black text-emerald-600">
-                        {leadArticle.keyMetrics.customerSatisfactionScore}%
-                      </span>
-                    </div>
-                    <div className="bg-slate-50 p-2.5 rounded-xl text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-500 block">NPS Score</span>
-                      <span className="text-base font-black text-purple-600">
-                        +{leadArticle.keyMetrics.npsScore}
-                      </span>
-                    </div>
-                    <div className="bg-slate-50 p-2.5 rounded-xl text-center">
-                      <span className="text-[10px] uppercase font-bold text-slate-500 block">Format</span>
-                      <span className="text-xs font-black text-slate-800">
-                        Editorial Desk
-                      </span>
-                    </div>
-                  </div>
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-purple-700 group-hover:translate-x-0.5 transition-transform">
