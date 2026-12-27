@@ -18,6 +18,7 @@ import { APP_ROUTES } from '../src/utils/routes';
 import { RAW_100_BRANDS } from '../src/data/brandsData';
 import { FEATURED_BRAND_ARTICLES, getBrandStudyPath } from '../src/data/brandArticles';
 import { INITIAL_RESEARCH_ARTICLES } from '../src/data/initialResearchArticles';
+import { buildSitemapXml } from '../src/utils/sitemap';
 
 async function runPrerender() {
   const distDir = path.resolve(process.cwd(), 'dist');
@@ -95,6 +96,7 @@ async function runPrerender() {
 
   // Published Brand Research Studies
   for (const ra of INITIAL_RESEARCH_ARTICLES) {
+    if (ra.status !== 'published') continue;
     routeSet.add(`/brand-research-studies/${ra.slug}`);
   }
 
@@ -143,6 +145,9 @@ async function runPrerender() {
       console.error(`[SSG Prerender] Failed to pre-render route "${routePath}":`, err);
     }
   }
+
+  // Sitemap is generated at build time so newly published articles are always included.
+  await fs.promises.writeFile(path.join(distDir, 'sitemap.xml'), buildSitemapXml(), 'utf-8');
 
   console.log(`[SSG Prerender] Successfully generated static pre-rendered HTML for ${renderedCount} routes into dist/!`);
 }

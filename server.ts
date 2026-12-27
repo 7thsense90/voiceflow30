@@ -15,7 +15,9 @@ import {
   sendSingleCustomerEmail,
 } from "./server/emailService";
 import { injectSeoAndContent, getPageSeoAndContent } from "./server/seoRenderer";
-import { FEATURED_BRAND_ARTICLES, getBrandStudyPath, getBrandStudyRedirect, isBrandArticleIndexed } from "./src/data/brandArticles";
+import { getBrandStudyRedirect } from "./src/data/brandArticles";
+import { buildSitemapXml } from "./src/utils/sitemap";
+import mcpHandler from "./api/mcp";
 import { INITIAL_RESEARCH_ARTICLES } from "./src/data/initialResearchArticles";
 import { RESEARCH_METHODOLOGY_ARTICLES } from "./src/data/researchMethodologyArticles";
 
@@ -388,6 +390,11 @@ async function startServer() {
     return next();
   });
 
+  // Publishing connector (MCP). On Vercel the same handler runs as the /api/mcp function.
+  app.all("/api/mcp", (req, res) => {
+    void mcpHandler(req, res);
+  });
+
   // Capture user device IP endpoint
   app.get("/api/client-ip", (req, res) => {
     // Check multiple headers common in reverse proxies, Cloudflare, Cloud Run, and nginx
@@ -508,69 +515,7 @@ Sitemap: https://voiceflow360.com/sitemap.xml
   ];
 
   app.all(sitemapPaths, (_req, res) => {
-    const baseUrl = 'https://voiceflow360.com';
-
-    const staticRoutes = [
-      { path: '/', priority: '1.0', changefreq: 'daily' },
-      { path: '/about', priority: '0.9', changefreq: 'weekly' },
-      { path: '/how-to-earn', priority: '0.85', changefreq: 'weekly' },
-      { path: '/for-brands', priority: '0.9', changefreq: 'weekly' },
-      { path: '/brand-insights', priority: '0.9', changefreq: 'daily' },
-      { path: '/brand-research-studies', priority: '0.9', changefreq: 'daily' },
-      { path: '/research-methodology', priority: '0.85', changefreq: 'weekly' },
-      { path: '/rewards-and-withdrawals', priority: '0.8', changefreq: 'weekly' },
-      { path: '/earnings-disclaimer', priority: '0.7', changefreq: 'monthly' },
-      { path: '/faq', priority: '0.8', changefreq: 'weekly' },
-      { path: '/privacy', priority: '0.5', changefreq: 'monthly' },
-      { path: '/terms', priority: '0.5', changefreq: 'monthly' },
-      { path: '/contact', priority: '0.6', changefreq: 'monthly' },
-    ];
-
-    const researchStudyPaths = INITIAL_RESEARCH_ARTICLES
-      .filter((a) => a.status === 'published')
-      .map((a) => `/brand-research-studies/${a.slug}`);
-
-    const methodologyArticlePaths = RESEARCH_METHODOLOGY_ARTICLES.map(
-      (m) => `/research-methodology/${m.slug}`
-    );
-
-    const brandStudyPaths = FEATURED_BRAND_ARTICLES
-      .filter((a) => isBrandArticleIndexed(a.brandId))
-      .map((a) => getBrandStudyPath(a));
-
-    const today = new Date().toISOString().split('T')[0];
-
-    const urlsXml = [
-      ...staticRoutes.map(r => `  <url>
-    <loc>${baseUrl}${r.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${r.changefreq}</changefreq>
-    <priority>${r.priority}</priority>
-  </url>`),
-      ...researchStudyPaths.map(rPath => `  <url>
-    <loc>${baseUrl}${rPath}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>`),
-      ...methodologyArticlePaths.map(mPath => `  <url>
-    <loc>${baseUrl}${mPath}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.85</priority>
-  </url>`),
-      ...brandStudyPaths.map(studyPath => `  <url>
-    <loc>${baseUrl}${studyPath}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>`),
-    ].join('\n');
-
-    const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urlsXml}
-</urlset>`;
+    const sitemapXml = buildSitemapXml();
 
     res.header('Content-Type', 'application/xml; charset=utf-8');
     res.header('X-Content-Type-Options', 'nosniff');

@@ -1,6 +1,8 @@
 import { ResearchArticle } from '../types';
+import publishedArticles from './publishedArticles.json';
 
-export const INITIAL_RESEARCH_ARTICLES: ResearchArticle[] = [
+// Articles written directly in code.
+const CODE_RESEARCH_ARTICLES: ResearchArticle[] = [
   {
     id: 'ra_apple_watch_series_12_2026',
     brand_id: 'br_apple',
@@ -336,3 +338,44 @@ In December 2026, **Samsung** and **Xbox** announced that *Grand Theft Auto VI* 
   },
 ];
 
+// Articles saved through the publishing connector (api/mcp.ts) live in
+// publishedArticles.json. An article in code wins if both use the same slug.
+const SITE_BRAND = 'Voice Flow 360';
+
+/** True for articles created through the publishing connector. */
+export function isConnectorArticle(article: Pick<ResearchArticle, 'id'>): boolean {
+  return article.id.startsWith('pub_');
+}
+
+/** True when the article is about a named third-party brand (so a "not affiliated" notice applies). */
+export function hasThirdPartyBrand(article: Pick<ResearchArticle, 'brand_name'>): boolean {
+  return Boolean(article.brand_name) && article.brand_name !== SITE_BRAND;
+}
+
+// Turns the connector's "one source per line" text into a Markdown list with links.
+function sourcesToMarkdown(sources: string): string {
+  const lines = sources
+    .split('\n')
+    .map((line) => line.replace(/^[-*\d.\s]+/, '').trim())
+    .filter(Boolean)
+    .map((line) => {
+      const url = line.match(/https?:\/\/\S+/)?.[0];
+      if (!url) return `- ${line}`;
+      const label = line.replace(url, '').replace(/[\s\-–:|()]+$/, '').trim() || url;
+      return `- [${label}](${url})`;
+    });
+  return lines.length ? `\n\n## Sources\n\n${lines.join('\n')}\n` : '';
+}
+
+const codeSlugs = new Set(CODE_RESEARCH_ARTICLES.map((a) => a.slug));
+const CONNECTOR_ARTICLES = (publishedArticles as unknown as ResearchArticle[])
+  .filter((a) => a && typeof a.slug === 'string' && !codeSlugs.has(a.slug))
+  .map((a) => ({
+    ...a,
+    brand_name: a.brand_name || SITE_BRAND,
+    // Sources are shown as a section of the article body, on every renderer.
+    body: `${a.body.trimEnd()}${sourcesToMarkdown(a.sources_note || '')}`,
+    sources_note: '',
+  }));
+
+export const INITIAL_RESEARCH_ARTICLES: ResearchArticle[] = [...CODE_RESEARCH_ARTICLES, ...CONNECTOR_ARTICLES];
